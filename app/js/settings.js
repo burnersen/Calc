@@ -175,7 +175,7 @@
                 h('h3', null, t('Büro')),
                 h('div', { class: 'keys' },
                     ...row(['Enter'], 'Tischrechner: + (oder = nach × ÷), Normal: ='), ...row(['s'], '◇ Zwischensumme'), ...row(['t'], '✱ Summe'), ...row(['g'], 'GT Gesamtsumme'),
-                    ...row(['Entf'], 'CE, nur die Eingabe löschen'), ...row(['m', 'M', 'r'], 'M+, M−, MR'), ...row(['Strg', 'Z'], 'Letzten Schritt zurücknehmen')),
+                    ...row(['Entf'], 'CE, nur die Eingabe löschen'), ...row(['m', 'M', 'r'], 'M+, M−, MR'), ...row(['Strg', 'Z'], 'Letzten Schritt zurücknehmen'), ...row(['w'], 'Büro-Werkzeuge öffnen')),
                 h('div', { class: 'note-box' },
                     h('b', null, t('Tischrechner-Logik')), h('br'),
                     t('Wie an der Addiermaschine: Zahl tippen, dann + oder −. Jede Zahl landet sofort auf dem Streifen. ◇ zeigt die Zwischensumme, ✱ schließt mit der Summe ab und zählt sie zur Gesamtsumme GT. Mal und Geteilt gehen mit =.')),

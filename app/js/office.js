@@ -150,6 +150,13 @@
             this.replay();
             return true;
         }
+        addTool(r) {
+            const lines = (r.lines || []).slice(0, 20).map(l => ({ label: String(l.label || '').slice(0, 80), v: Dec.from(l.v).toPlain(), mark: String(l.mark || '').slice(0, 3),
+                kind: l.kind, rate: l.rate ? String(l.rate) : null, pct: !!l.pct }));
+            this.entry = null;
+            this.push({ k: 'tool', title: String(r.title || '').slice(0, 80), lines, res: Dec.from(r.res).toPlain(), dp: r.dp == null ? null : +r.dp });
+            return true;
+        }
         addNoteLine(text) {
             text = String(text || '').trim().slice(0, 200);
             if (!text) return false;
@@ -243,6 +250,7 @@
             this._i = 0;
             if (ev.k === 'cfg') { this.cfg = cleanCfg(Object.assign({}, this.cfg, ev.c)); return; }
             if (ev.k === 'note') { this.line(ev, null, '', 'note', { text: ev.text }); return; }
+            if (ev.k === 'tool') { this.applyTool(ev); return; }
             const wasGT = this.lastGT;
             this.lastGT = false;
             try {
@@ -258,6 +266,21 @@
                 this.disp = Z;
                 this.err = e.code;
             }
+        }
+
+        /** Ergebnis aus den Büro-Werkzeugen (MwSt, Skonto …): Überschrift, die Zeilen, das Ergebnis steht danach in der Anzeige.
+            Die Werte stehen fertig gerechnet im Ereignis, so druckt der Streifen auch später genau das, was damals herauskam. */
+        applyTool(ev) {
+            this.line(ev, null, '', 'note', { text: String(ev.title || '') });
+            for (const l of ev.lines || []) {
+                if (l.v == null) continue;
+                Dec.from(l.v);
+                this.line(ev, Dec.from(l.v), l.mark || '', l.kind === 'res' || l.kind === 'info' ? l.kind : 'in',
+                    { label: l.label || '', rate: l.rate || null, dp: l.pct ? null : (ev.dp == null ? this.dp() : ev.dp) });
+            }
+            this.disp = Dec.from(ev.res);
+            this.pend = null; this.recall = null; this.lastOp = false; this.konst = null;
+            if (this.cfg.logic === 'arith') this.cur = this.disp;
         }
 
         /** Tischrechner-Logik */
@@ -302,11 +325,11 @@
                         this.pend = null;
                         this.disp = r;
                     } else if (ev.v != null && this.items > 0 && !this.acc.isZero()) {
-                        // 200 + 10 %: Prozent der laufenden Summe. Mit + kommt der Betrag dazu (Aufschlag), mit − ab (Rabatt).
+                        // 200 + 10 %: Prozentwert der laufenden Summe (Grundwert 200). Danach + für Aufschlag (220) oder − für Rabatt (180).
                         const base = this.rnd(this.acc);
                         const r = this.rnd(base.mul(v).div(100));
                         this.line(ev, v, '%', 'in', ed);
-                        this.line(ev, r, '', 'res', { label: 'Anteil' });
+                        this.line(ev, r, '', 'res', { label: 'Prozentwert' });
                         this.disp = r;
                     } else {
                         const r = this.rnd(v.div(100));

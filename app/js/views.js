@@ -364,6 +364,7 @@
             this.tList = h('div', { class: 'tape-list', role: 'log', 'aria-label': t('Papierstreifen'), tabindex: '0' });
             this.tList.addEventListener('click', e => { const l = e.target.closest('.tl'); if (l && l._line) this.lineMenu(l); });
             const head = h('div', { class: 'tape-head' }, this.tTitle,
+                C.ui.ib('tools', t('Büro-Werkzeuge: MwSt, Dreisatz, Skonto …'), () => this.openTools(), { class: 'ib tools-btn' }),
                 C.ui.ib('undo', t('Rückgängig'), () => this.undo()),
                 C.ui.ib('note', t('Notizzeile einfügen'), () => this.addNote()),
                 C.ui.ib('copy', t('Streifen kopieren'), () => this.copyTape()),
@@ -600,6 +601,15 @@
             const nf = C.numfmt();
             if (await C.ui.copy(C.fmt.num(Dec.from(v), { dec: nf.dec, group: false, sig: 15, maxLen: 40 }).text.replace(MINUS, '-'))) C.ui.toast(t('Kopiert'));
         }
+        openTools() { C.tools.open(this); }
+        /** Ergebnis eines Werkzeugs auf den Streifen */
+        toolResult(r) {
+            const before = this.o.lines.length;
+            this.o.addTool(r);
+            this.render(before); this.save();
+        }
+        /** Zahl direkt in die Anzeige, als wäre sie getippt */
+        setEntry(v) { this.o.entry = Dec.from(v).toPlain(); this.render(); this.save(); }
         paste(s) {
             const v = C.ui.parseNumber(s, C.numfmt().dec);
             if (v == null) return C.ui.toast(t('Keine Zahl in der Zwischenablage'));
@@ -731,6 +741,7 @@
             };
             let m = /^[0-9]$/.test(k) ? k : map[k];
             if (k === 'Enter') m = o.cfg.logic === 'add' && !o.pend ? '+' : '=';
+            if (k === 'w' || k === 'W') { this.openTools(); return true; }
             if (!m) return false;
             C.ui.flash(this.main, m); C.ui.flash(this.strip, m);
             this.press(m);
