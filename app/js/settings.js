@@ -34,6 +34,7 @@
                     h('div', { class: 'chips' },
                         h('button', { type: 'button', on: { click: () => C.theme.picker() } }, t('Aussuchen')),
                         h('button', { type: 'button', on: { click: () => C.theme.mixer() } }, t('Farben anpassen')))),
+                sw('keyGrad', 'Tasten plastisch', 'leichter Farbverlauf im Farbton jeder Taste, im Farbmischer pro Fläche abschaltbar'),
                 chips('motion', 'Bewegung', [['auto', 'Wie das Gerät'], ['off', 'Aus']], 'Animationen beim Tippen und Wechseln'),
 
                 h('h3', null, t('Bedienung')),

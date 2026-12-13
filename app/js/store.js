@@ -33,7 +33,7 @@
     store.DEFAULTS = {
         lang: 'auto',          // auto | de | en
         numfmt: 'auto',        // auto | de | en | fr | ch
-        theme: 'auto',         // auto | klar | nacht | … | c-xxxx (eigenes Design)
+        theme: 'klassik',      // auto | klar | nacht | klassik | … | c-xxxx (eigenes Design); Start mit Schulklassiker
         light: 'klar',         // bei „Wie das Gerät“ tagsüber
         dark: 'nacht',         // … und nachts
         sound: false,
@@ -48,6 +48,8 @@
         wake: false,           // Bildschirm anlassen
         grouping: true,        // Tausendertrenner in der Anzeige
         confirmClear: true,
+        keyGrad: true,         // plastische Tasten: leichter Farbverlauf im eigenen Farbton (pro Fläche im Farbmischer abschaltbar)
+        peek: true,            // Farbmischer: beim Ziehen am Regler verschwindet das Fenster und zeigt den Rechner
         fullscreen: true,      // installierte App auf Android: beim ersten Tippen ins Vollbild (ohne Leisten)
     };
     store.settings = function () {

@@ -11,8 +11,6 @@
             const meta = document.querySelector('meta[name="theme-color"]');
             if (meta && p.tc) meta.content = String(p.tc);
             root.dataset.motion = p.motion === 'off' ? 'off' : 'auto';
-        } else if (matchMedia('(prefers-color-scheme: dark)').matches) {
-            root.dataset.theme = 'nacht';
         }
     } catch (e) { /* dann eben die Standardfarben */ }
 })();
