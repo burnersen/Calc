@@ -14,6 +14,12 @@
         { id: 'retro', name: 'Retro', d: 'Leuchtziffern im Holzgehäuse', dark: true },
         { id: 'papier', name: 'Papier', d: 'Warmes Büro, Tinte und Farbband', dark: false },
         { id: 'kontrast', name: 'Kontrast', d: 'Schwarz, Weiß, Signalgelb', dark: true },
+        { id: 'salbei', name: 'Salbei', d: 'Ruhiges Grün, schont die Augen', dark: false },
+        { id: 'sand', name: 'Sand', d: 'Warmes Beige mit Karamell', dark: false },
+        { id: 'lavendel', name: 'Lavendel', d: 'Sanftes Flieder, runde Tasten', dark: false },
+        { id: 'ozean', name: 'Ozean', d: 'Tiefes Blau mit Türkis', dark: true },
+        { id: 'graphit', name: 'Graphit', d: 'Echtes Schwarz, spart Akku', dark: true },
+        { id: 'mokka', name: 'Mokka', d: 'Warmes Dunkelbraun, Streifen wie Papier', dark: true },
     ];
     const byId = id => THEMES.find(x => x.id === id);
 

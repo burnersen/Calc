@@ -143,7 +143,7 @@ dialog .sh-head .ib:focus-visible { outline-color: transparent; box-shadow: 0 0 
 .k.down::after { opacity: 1; transition: none; }
 .k.down .lb, .k.down .alt, .k.down .sub { transform: translateY(var(--press-y, 0)) scale(var(--press-scale, .96)); }
 @media (hover: hover) { .k:hover::before { filter: brightness(var(--hover-b, 1.04)); } }
-[data-theme="nacht"], [data-theme="aurora"], [data-theme="retro"], [data-theme="kontrast"] { --hover-b: 1.18; --down-b: 1.25; }
+[data-theme="nacht"], [data-theme="aurora"], [data-theme="retro"], [data-theme="kontrast"], [data-theme="ozean"], [data-theme="graphit"], [data-theme="mokka"] { --hover-b: 1.18; --down-b: 1.25; }
 .k:focus-visible::before { box-shadow: var(--key-border), 0 0 0 3px var(--focus, var(--acc)); }
 .pad.is2 .k.has-alt .lb { opacity: .3; }
 .pad.is2 .k.has-alt .alt { opacity: 1; color: var(--acc); transform: scale(1.12); }

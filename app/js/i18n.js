@@ -508,5 +508,17 @@
         "Vollbild in der App": "Full screen in the app",
         "Android: ohne Statusleiste und Navigationsleiste. iPhone und iPad blenden die Leisten im Querformat selbst aus.": "Android: without status bar and navigation bar. iPhone and iPad hide the bars in landscape by themselves.",
         "Calc ist jetzt auf Version {v}.": "Calc is now on version {v}.",
+        "Salbei": "Sage",
+        "Ruhiges Grün, schont die Augen": "Calm green, easy on the eyes",
+        "Sand": "Sand",
+        "Warmes Beige mit Karamell": "Warm beige with caramel",
+        "Lavendel": "Lavender",
+        "Sanftes Flieder, runde Tasten": "Soft lilac, round keys",
+        "Ozean": "Ocean",
+        "Tiefes Blau mit Türkis": "Deep blue with turquoise",
+        "Graphit": "Graphite",
+        "Echtes Schwarz, spart Akku": "True black, saves battery",
+        "Mokka": "Mocha",
+        "Warmes Dunkelbraun, Streifen wie Papier": "Warm dark brown, tape like paper",
     };
 })(self.Calc = self.Calc || {});

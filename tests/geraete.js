@@ -23,7 +23,7 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = (process.env.OUT || require('os').tmpdir() + '/calc-geraete') + '/';
 const SHOTS = !!process.env.SHOTS;
 const DEVS = (process.env.DEVS || 'iPhone SE,iPhone 15 Pro Max,Pixel 7,Galaxy S9+,Galaxy Tab S4,iPad Mini,iPad (gen 7),iPad Pro 11,Desktop,Desktop FHD,Laptop').split(',');
-const THEMES = (process.env.THEMES || 'klar,nacht,aurora,schule,retro,papier,kontrast').split(',');
+const THEMES = (process.env.THEMES || 'klar,nacht,aurora,schule,retro,papier,kontrast,salbei,sand,lavendel,ozean,graphit,mokka').split(',');
 const MODES = (process.env.MODES || 'basic,sci,office').split(',');
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -120,6 +120,30 @@ async function check(page, mode) {
             if (errors.length) { problems++; report.push(dn + (land ? ' quer' : '') + ': errors ' + [...new Set(errors)].slice(0, 5).join(' | ')); }
             await ctx.close();
         }
+    }
+
+    // iPhone als installierte App: iOS meldet die Höhe um die Statusleiste zu kurz (WebKit-Bug 301994). Calc muss trotzdem den ganzen Bildschirm füllen.
+    {
+        const o = devOpts('iPhone 15 Pro');
+        const ctx = await br.newContext(Object.assign(o, { viewport: { width: 393, height: 793 }, serviceWorkers: 'block' }));
+        await ctx.addInitScript(() => {
+            Object.defineProperty(navigator, 'standalone', { get: () => true });
+            Object.defineProperty(screen, 'height', { get: () => 852 });
+            Object.defineProperty(screen, 'width', { get: () => 393 });
+        });
+        const page = await ctx.newPage();
+        await page.goto(B);
+        await page.waitForSelector('.view.on .k');
+        const h = await page.evaluate(() => Math.round(document.getElementById('app').getBoundingClientRect().height));
+        if (h !== 852) { problems++; report.push('iPhone als App: Calc ist ' + h + ' statt 852 px hoch (Streifen unten frei)'); }
+        else console.log('iPhone als App: füllt den ganzen Bildschirm (852 px)');
+        // Büro-Werkzeuge am Handy: öffnen, ohne dass die Tastatur aufklappt
+        await page.evaluate(() => { Calc.app.setMode('office', true); Calc.app.views.office.openTools(); });
+        await page.waitForSelector('dialog.sheet .tool-form');
+        const foc = await page.evaluate(() => document.activeElement && document.activeElement.tagName);
+        if (foc === 'INPUT') { problems++; report.push('Büro-Werkzeuge: Eingabefeld hat am Handy sofort den Fokus (Tastatur klappt auf)'); }
+        else console.log('Büro-Werkzeuge am Handy: keine Tastatur ungefragt');
+        await ctx.close();
     }
 
     // Offline: einmal laden, Netz aus, neu laden, rechnen
