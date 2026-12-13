@@ -3,6 +3,7 @@
  * Braucht Node.js und Playwright mit Chromium. Danach verkleinert PHP (GD) die PNG-Dateien.
  *
  *   node tools/screenshots.js && php tools/shrink-png.php docs app/shots
+ *   ONLY=einfach,regler node tools/screenshots.js   (nur diese Bilder)
  */
 'use strict';
 const { chromium, devices } = require('playwright');
@@ -25,7 +26,7 @@ const FILL = {
 
 const SHOTS = [
     // name, Gerät, Modus, Design, Extra
-    ['einfach', phone, 'basic', 'klar'],
+    ['einfach', phone, 'basic', 'klassik'],
     ['wissenschaftlich', phone, 'sci', 'schule'],
     ['buero', phone, 'office', 'papier'],
     ['nacht', phone, 'sci', 'nacht'],
@@ -56,9 +57,14 @@ const SHOTS = [
     ['waehrung', phone, 'units', 'klassik', 'fx'],
     ['hintergrund', phone, 'basic', 'nacht', 'bg'],
     ['quer-einfach', phoneLand, 'basic', 'klassik'],
+    ['regler', phone, 'basic', 'klassik', 'peek'],
+    ['waehrung-buero', phone, 'office', 'klassik', 'fxtool'],
 ];
 
 // Beispielkurse für die Bilder (erfunden, ungefähr wie Ende 2026), damit kein echter Abruf nötig ist
+// nur einzelne Bilder: ONLY=regler,waehrung node tools/screenshots.js
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
+
 const FX = { date: '2026-12-11', base: 'EUR', rates: { USD: 1.0812, GBP: 0.8435, CHF: 0.9391, JPY: 162.5, PLN: 4.27, CZK: 25.1, DKK: 7.46, SEK: 11.42, NOK: 11.7, HUF: 391.2, TRY: 37.1, AUD: 1.65, CAD: 1.49 } };
 
 function serve() {
@@ -83,6 +89,7 @@ function serve() {
         const dir = path.join(ROOT, 'docs', lang);
         fs.mkdirSync(dir, { recursive: true });
         for (const [name, dev, mode, theme, extra] of SHOTS) {
+            if (ONLY && !ONLY.includes(name)) continue;
             const ctx = await br.newContext(Object.assign({}, dev, { locale: lang === 'de' ? 'de-DE' : 'en-GB', serviceWorkers: 'block', colorScheme: 'light' }));
             const page = await ctx.newPage();
             await page.route(/frankfurter/, r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(FX) }));
@@ -120,6 +127,29 @@ function serve() {
                 await page.fill('.xg-in >> nth=1', 'sin x');
                 await page.waitForTimeout(400);
                 await page.click('.xg-pt >> nth=2');
+            }
+            if (extra === 'peek') {
+                // Farbmischer, Gleich-Taste gewählt, Farbton-Regler wird gerade gezogen: das Fenster ist weg, nur der Regler bleibt
+                await page.evaluate(() => Calc.theme.mixer());
+                await page.waitForTimeout(300);
+                await page.click('.mix .mrow:has-text("Gleich"), .mix .mrow:has-text("Equals")');
+                await page.waitForTimeout(200);
+                await page.evaluate(() => {
+                    const r = document.querySelector('.mix-ed .sl.hue input');
+                    r.value = 140; r.dispatchEvent(new Event('input'));
+                    r.closest('.sl').classList.add('peeking');
+                    document.documentElement.classList.add('peeking');
+                });
+            }
+            if (extra === 'fxtool') {
+                await page.evaluate(() => Calc.fx.refresh(true));
+                await page.waitForTimeout(300);
+                await page.evaluate(() => { Calc.store.set('tools', { tool: 'fx', v: { fxC: 'USD', fxA: '1250' } }); Calc.app.views.office.openTools(); });
+                await page.waitForTimeout(300);
+                await page.click('.tool-ecb .btn');
+                await page.fill('.tool-form input[aria-label="Betrag"], .tool-form input[aria-label="Amount"]', lang === 'de' ? '1250' : '1250');
+                await page.waitForTimeout(400);
+                await page.evaluate(() => { for (let e = document.querySelector('.tool-out'); e; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 2) e.scrollTop = e.scrollHeight; });
             }
             if (extra === 'fx') {
                 await page.click('.xu-cats button >> nth=0');
