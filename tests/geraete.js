@@ -122,30 +122,35 @@ async function check(page, mode) {
         }
     }
 
-    // iPhone als installierte App: iOS meldet die Höhe um die Statusleiste zu kurz (WebKit-Bug 301994). Calc muss trotzdem den ganzen Bildschirm füllen.
+    // iPhone als installierte App (iOS 26, WebKit-Bug 301108): das Fenster ist um die Statusleiste zu kurz, solange die
+    // Seite kürzer als der Bildschirm ist, und WebKit malt feste Ebenen nur bis dahin. Chromium kann das nicht nachstellen.
+    // Geprüft wird deshalb der Workaround selbst: html bekommt die Mindesthöhe, #app ist fest über dem ganzen Fenster,
+    // es gibt keine eigene Höhe mehr für #app (die in 1.1.1 abgeschnitten wurde) und die Seite lässt sich nicht schieben.
     {
         const o = devOpts('iPhone 15 Pro');
         const ctx = await br.newContext(Object.assign(o, { viewport: { width: 393, height: 793 }, serviceWorkers: 'block' }));
-        await ctx.addInitScript(() => {
-            Object.defineProperty(navigator, 'standalone', { get: () => true });
-            Object.defineProperty(screen, 'height', { get: () => 852 });
-            Object.defineProperty(screen, 'width', { get: () => 393 });
-        });
+        await ctx.addInitScript(() => { Object.defineProperty(navigator, 'standalone', { get: () => true }); });
         const page = await ctx.newPage();
         await page.goto(B);
         await page.waitForSelector('.view.on .k');
-        const h = await page.evaluate(() => Math.round(document.getElementById('app').getBoundingClientRect().height));
-        if (h !== 852) { problems++; report.push('iPhone als App: Calc ist ' + h + ' statt 852 px hoch (Streifen unten frei)'); }
-        else console.log('iPhone als App: füllt den ganzen Bildschirm (852 px)');
-        // die Seite selbst darf nicht höher werden als das, was iOS meldet (sonst lässt sie sich schieben und flackert unten)
-        const sh = await page.evaluate(() => document.documentElement.scrollHeight);
-        if (sh > 793) { problems++; report.push('iPhone als App: Seite ist ' + sh + ' px hoch und lässt sich schieben'); }
+        const st = await page.evaluate(() => {
+            const r = document.documentElement, a = document.getElementById('app'), cs = getComputedStyle(a);
+            let rule = '';
+            for (const sh of document.styleSheets) { try { for (const x of sh.cssRules) if (x.selectorText === 'html.standalone') rule = x.style.minHeight; } catch (e) {} }
+            return { cls: r.classList.contains('standalone'), rule, pos: cs.position, top: a.getBoundingClientRect().top,
+                bottom: Math.round(a.getBoundingClientRect().bottom), sh: r.scrollHeight, ih: innerHeight, varh: r.style.getPropertyValue('--app-h') };
+        });
+        if (!st.cls) { problems++; report.push('iPhone als App: Klasse standalone fehlt'); }
+        if (!/100lvh/.test(st.rule) || !/safe-area-inset-top/.test(st.rule)) { problems++; report.push('iPhone als App: html hat keine Mindesthöhe (WebKit 301108 Workaround fehlt): ' + st.rule); }
+        if (st.pos !== 'fixed' || st.top !== 0 || st.bottom !== st.ih || st.varh) { problems++; report.push('iPhone als App: #app füllt das Fenster nicht als feste Ebene ' + JSON.stringify(st)); }
+        else console.log('iPhone als App: Workaround für WebKit 301108 aktiv, Calc füllt das ganze Fenster');
+        if (st.sh > st.ih) { problems++; report.push('iPhone als App: Seite ist ' + st.sh + ' px hoch und lässt sich schieben'); }
         // Fenster unten bis ganz an den Rand
         await page.evaluate(() => { Calc.app.setMode('office', true); Calc.app.views.office.archive(); });
         await page.waitForSelector('dialog.sheet[open]');
         await page.waitForTimeout(500);
         const db = await page.evaluate(() => Math.round(document.querySelector('dialog.sheet[open]').getBoundingClientRect().bottom));
-        if (db !== 852) { problems++; report.push('iPhone als App: Fenster endet bei ' + db + ' statt 852 px'); }
+        if (db !== 793) { problems++; report.push('iPhone als App: Fenster endet bei ' + db + ' statt 793 px'); }
         else console.log('iPhone als App: Fenster reichen bis ganz unten');
         await page.evaluate(() => document.querySelector('dialog.sheet[open]').close());
         // Büro-Werkzeuge am Handy: öffnen, ohne dass die Tastatur aufklappt

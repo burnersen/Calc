@@ -6,8 +6,8 @@
    sich dann im nächsten ruhigen Moment neu (app.js). Ohne Netz passiert nichts: der alte Vorrat bleibt, bis es klappt.
    Einstellungen, Verlauf und Streifen liegen nicht hier, sondern im Speicher des Browsers (localStorage). */
 'use strict';
-const VERSION = '1.1.1';
-const BUILD = '0a7594132061';
+const VERSION = '1.1.2';
+const BUILD = '6f4759a4a22e';
 const FILES = [
     './',
     'index.html',

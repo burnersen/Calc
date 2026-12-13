@@ -190,29 +190,13 @@
     }
 
     /* ---------- Vollbild ----------
-       Installiert (Home-Bildschirm) läuft Calc randlos wie die Laufschrift von LED: der Rechner ist eine feste Ebene mit
-       der vollen Bildschirmhöhe (CSS, 100lvh, siehe app.css), die Seite selbst bleibt stehen und lässt sich nie schieben.
-       Nur wenn iOS auch damit zu kurz bleibt (WebKit-Bug 301994), nimmt Calc einmal beim Start und beim Drehen die
-       Bildschirmhöhe. Kein Nachmessen bei jedem Öffnen eines Menüs: das schaukelte sich in 1.1.0 auf und flackerte. */
+       Installiert (Home-Bildschirm) läuft Calc randlos wie die Laufschrift von LED. Auf iOS macht das allein CSS
+       (html mindestens bildschirmhoch, siehe app.css, WebKit-Bug 301108). Die Klasse 'standalone' ist dafür da, weil
+       display-mode auf iOS nicht immer stimmt; navigator.standalone stimmt dort. Kein Messen, kein Nachregeln. */
     function fullscreen() {
         const standalone = () => matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
         const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         root.classList.toggle('standalone', standalone());
-        const fit = () => {
-            root.classList.remove('fullh');
-            root.style.removeProperty('--app-h');
-            if (!ios || !standalone() || !screen.width || !screen.height) return;
-            const land = matchMedia('(orientation: landscape)').matches;
-            const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height);
-            const fw = land ? b : a, fh = land ? a : b;
-            const have = document.getElementById('app').getBoundingClientRect().height;
-            if (Math.abs(innerWidth - fw) <= 2 && fh - have > 1 && fh - have <= 80) {
-                root.style.setProperty('--app-h', fh + 'px');
-                root.classList.add('fullh');
-            }
-        };
-        requestAnimationFrame(fit);
-        addEventListener('orientationchange', () => setTimeout(fit, 400));
         // Android und Co.: installierte App beim Tippen ins echte Vollbild, ohne Statusleiste und Navigationsleiste
         const touch = matchMedia('(pointer: coarse)').matches;
         document.addEventListener('pointerup', () => {
