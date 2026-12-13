@@ -197,7 +197,8 @@
             const c = this.calc;
             const bigEl = basic && !(c.shown || c.err) ? this.dExpr : this.dRes;
             const smallEl = bigEl === this.dExpr ? this.dRes : this.dExpr;
-            C.ui.fit(bigEl, big, big * 0.38);
+            // Die große Zahl muss immer ganz hinein (quer am Handy ist die Anzeige schmal), notfalls bis 14px
+            C.ui.fit(bigEl, big, Math.min(big * 0.38, 14));
             if (this.kind === 'sci') {
                 smallEl.style.fontSize = small + 'px';
                 // Cursor sichtbar halten
@@ -206,7 +207,7 @@
                     C.ui.fit(smallEl, small, small * 0.75);
                     if (cur) smallEl.scrollLeft = Math.max(0, cur.offsetLeft - smallEl.clientWidth * 0.75);
                 }
-            } else C.ui.fit(smallEl, small, small * 0.6);
+            } else C.ui.fit(smallEl, small, Math.min(small * 0.6, 11));
             if (basic && bigEl === this.dExpr && this.dExpr.scrollWidth > this.dExpr.clientWidth) this.dExpr.scrollLeft = this.dExpr.scrollWidth;
         }
 
@@ -452,7 +453,7 @@
             const cs = getComputedStyle(this.disp);
             const avail = H - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - this.ind.offsetHeight - 4;
             const size = Math.round(Math.max(20, Math.min(150, avail / 1.15)) * (isLcd() ? 0.88 : 1));
-            C.ui.fit(this.dRes, size, size * 0.4);
+            C.ui.fit(this.dRes, size, Math.min(size * 0.4, 14));
         }
 
         /* ---------- Streifen ---------- */

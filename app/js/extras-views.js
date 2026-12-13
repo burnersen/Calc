@@ -290,6 +290,14 @@
     /* =====================================================================
        Umrechner
        ===================================================================== */
+    const CUR = { id: 'cur', de: 'Währung', en: 'Currency' };
+    const fxMoney = d => {
+        const a = d.abs();
+        if (!d.isZero() && a.cmp(Dec.from('0.01')) < 0) return fmt(d, 4);
+        return C.fmt.num(d.round(2), Object.assign({ mode: 'fix', places: 2 }, fo())).text;
+    };
+    const fxPlain = d => C.fmt.num(d.round(2), { dec: C.numfmt().dec, group: false, mode: 'fix', places: 2 }).text.replace(MINUS, '-');
+
     class UnitsView extends XView {
         constructor() {
             super('units');
@@ -301,24 +309,59 @@
             this.sel.addEventListener('change', () => { this.st.from[this.st.cat] = this.sel.value; this.save(); this.calc(); });
             this.list = h('div', { class: 'xu-list', 'aria-live': 'polite' });
             this.cats = h('div', { class: 'chips xu-cats' });
+            this.fxInfo = h('div', { class: 'xu-fx', hidden: true });
             this.box.append(h('div', { class: 'xv-head' }, h('h2', null, t('Umrechner'))),
-                h('div', { class: 'xv-card xv-pad' }, this.cats, h('div', { class: 'xu-in' }, this.val, this.sel), this.list));
+                h('div', { class: 'xv-card xv-pad' }, this.cats, h('div', { class: 'xu-in' }, this.val, this.sel), this.fxInfo, this.list));
+            addEventListener('calc:fx', () => { if (this.st.cat === 'cur') this.build(); });
             this.build();
         }
         save() { C.store.set('unitsv', this.st); }
-        cat() { return C.units.CATS.find(c => c.id === this.st.cat) || C.units.CATS[0]; }
+        allCats() { return C.fx ? [CUR].concat(C.units.CATS) : C.units.CATS; }
+        cat() { return this.allCats().find(c => c.id === this.st.cat) || C.units.CATS[0]; }
         name(u) { return C.lang === 'en' ? u.en : u.de; }
         build() {
-            this.cats.replaceChildren(...C.units.CATS.map(c => h('button', { type: 'button', 'aria-pressed': String(c.id === this.st.cat), on: { click: () => { this.st.cat = c.id; this.save(); this.build(); } } }, C.lang === 'en' ? c.en : c.de)));
+            this.cats.replaceChildren(...this.allCats().map(c => h('button', { type: 'button', 'aria-pressed': String(c.id === this.st.cat), on: { click: () => { this.st.cat = c.id; this.save(); this.build(); } } }, C.lang === 'en' ? c.en : c.de)));
             const c = this.cat();
-            const from = this.st.from[c.id] || (c.units.find(u => u.f === '1') || c.units[0]).id;
-            this.st.from[c.id] = from;
-            this.sel.replaceChildren(...c.units.map(u => h('option', { value: u.id }, this.name(u) + (c.id === 'base' ? '' : ' (' + u.id + ')'))));
-            this.sel.value = from;
-            this.val.inputMode = c.id === 'base' ? 'text' : 'decimal';
+            if (c.id === 'cur') this.buildCur();
+            else {
+                this.fxInfo.hidden = true;
+                const from = this.st.from[c.id] || (c.units.find(u => u.f === '1') || c.units[0]).id;
+                this.st.from[c.id] = from;
+                this.sel.replaceChildren(...c.units.map(u => h('option', { value: u.id }, this.name(u) + (c.id === 'base' ? '' : ' (' + u.id + ')'))));
+                this.sel.value = from;
+                this.val.inputMode = c.id === 'base' ? 'text' : 'decimal';
+            }
             this.calc();
             const on = this.cats.querySelector('[aria-pressed="true"]');
             if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+        /** Währung: Liste aus den gemerkten EZB-Kursen, beim ersten Mal und wenn fällig neu holen */
+        buildCur() {
+            const d = C.fx.data(), codes = C.fx.codes();
+            if (!codes.includes(this.st.from.cur)) this.st.from.cur = 'EUR';
+            this.sel.replaceChildren(...(codes.length ? codes : ['EUR']).map(k => h('option', { value: k }, C.fx.name(k, C.lang) + ' (' + k + ')')));
+            this.sel.value = this.st.from.cur;
+            this.val.inputMode = 'decimal';
+            this.fxInfo.hidden = false;
+            this.fxState(d ? null : 'load');
+            if (C.fx.stale()) this.fxLoad(false);
+        }
+        fxState(msg) {
+            const d = C.fx.data();
+            const when = d ? new Date(d.date + 'T12:00:00').toLocaleDateString(loc()) : '';
+            const text = msg === 'load' ? t('Kurse werden geladen …')
+                : msg === 'net' ? (d ? t('Kein Netz, es gelten die Kurse vom {d}.', { d: when }) : t('Keine Verbindung. Sobald Internet da ist, kommen die Kurse.'))
+                    : msg === 'wait' ? t('Gerade erst geladen, bitte kurz warten.')
+                        : t('Kurse der EZB vom {d}', { d: when });
+            this.fxInfo.replaceChildren(h('span', null, text),
+                h('button', { type: 'button', class: 'btn sm', title: t('Kurse neu laden'), on: { click: () => this.fxLoad(true) } }, t('Neu laden')));
+        }
+        async fxLoad(force) {
+            if (!C.fx.data()) this.fxState('load');
+            const r = await C.fx.refresh(force);
+            if (this.st.cat !== 'cur') return;
+            if (r.ok) { if (!r.changed && force) C.ui.toast(t('Die Kurse sind aktuell.')); this.build(); }
+            else this.fxState(r.error === 'wait' ? 'wait' : 'net');
         }
         calc() {
             const c = this.cat(), from = this.st.from[c.id], L = this.list;
@@ -335,6 +378,16 @@
             }
             const p = C.parseNum(raw.replace(/[−–]/g, '-').replace(/\s/g, ''), C.numfmt().dec);
             if (p == null) { L.append(h('p', { class: 'tool-err' }, t('Bitte eine Zahl eingeben.'))); return; }
+            if (c.id === 'cur') {
+                const d = C.fx.data();
+                if (!d) return;
+                for (const k of C.fx.codes()) {
+                    const r = C.fx.convert(p, from, k, d.rates);
+                    if (r == null) continue;
+                    L.append(this.line(C.fx.name(k, C.lang), fxMoney(r), k, fxPlain(r), k === from));
+                }
+                return;
+            }
             for (const u of c.units) {
                 let r = null;
                 try { r = C.units.convert(c.id, p, from, u.id).roundSig(12); } catch (e) { r = null; }

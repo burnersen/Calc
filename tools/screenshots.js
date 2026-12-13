@@ -53,7 +53,13 @@ const SHOTS = [
     ['umrechner', phone, 'units', 'ozean'],
     ['graph', phone, 'graph', 'nacht', 'graph'],
     ['computer-graph', desk, 'graph', 'klar', 'graph'],
+    ['waehrung', phone, 'units', 'klassik', 'fx'],
+    ['hintergrund', phone, 'basic', 'nacht', 'bg'],
+    ['quer-einfach', phoneLand, 'basic', 'klassik'],
 ];
+
+// Beispielkurse für die Bilder (erfunden, ungefähr wie Ende 2026), damit kein echter Abruf nötig ist
+const FX = { date: '2026-12-11', base: 'EUR', rates: { USD: 1.0812, GBP: 0.8435, CHF: 0.9391, JPY: 162.5, PLN: 4.27, CZK: 25.1, DKK: 7.46, SEK: 11.42, NOK: 11.7, HUF: 391.2, TRY: 37.1, AUD: 1.65, CAD: 1.49 } };
 
 function serve() {
     return new Promise(res => {
@@ -79,6 +85,7 @@ function serve() {
         for (const [name, dev, mode, theme, extra] of SHOTS) {
             const ctx = await br.newContext(Object.assign({}, dev, { locale: lang === 'de' ? 'de-DE' : 'en-GB', serviceWorkers: 'block', colorScheme: 'light' }));
             const page = await ctx.newPage();
+            await page.route(/frankfurter/, r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(FX) }));
             await page.goto(B);
             await page.waitForSelector('.view.on .k');
             await page.evaluate(([mode, theme, FILL, lang]) => {
@@ -101,8 +108,9 @@ function serve() {
             if (extra === 'mixer') {
                 await page.evaluate(() => Calc.theme.mixer());
                 await page.waitForTimeout(300);
-                await page.evaluate(() => { const i = document.querySelector('.mrow input[type=color]'); i.value = '#0d9488'; i.dispatchEvent(new Event('input')); });
-                await page.click('.chips button >> nth=7').catch(() => {});
+                await page.click('.mix .mrow >> nth=5');
+                await page.waitForTimeout(200);
+                await page.evaluate(() => { const i = document.querySelector('.mix-ed input[type=color]'); i.value = '#0d9488'; i.dispatchEvent(new Event('input')); });
             }
             if (extra === 'tools') {
                 await page.evaluate(() => { const o = Calc.app.views.office; o.setEntry('2380'); o.openTools(); });
@@ -112,6 +120,29 @@ function serve() {
                 await page.fill('.xg-in >> nth=1', 'sin x');
                 await page.waitForTimeout(400);
                 await page.click('.xg-pt >> nth=2');
+            }
+            if (extra === 'fx') {
+                await page.click('.xu-cats button >> nth=0');
+                await page.fill('.xu-in .xu-val', '250');
+                await page.waitForTimeout(600);
+            }
+            if (extra === 'bg') {
+                // ein erfundenes Bild: weicher Abendhimmel mit Hügeln, im Browser gemalt
+                await page.evaluate(() => {
+                    const cv = document.createElement('canvas'); cv.width = 900; cv.height = 1600;
+                    const g = cv.getContext('2d');
+                    const sky = g.createLinearGradient(0, 0, 0, 1600);
+                    sky.addColorStop(0, '#1b2a5a'); sky.addColorStop(.45, '#8a4f8f'); sky.addColorStop(.7, '#f2995e'); sky.addColorStop(1, '#2d1b3d');
+                    g.fillStyle = sky; g.fillRect(0, 0, 900, 1600);
+                    g.fillStyle = '#ffe7b0'; g.beginPath(); g.arc(620, 1020, 90, 0, 7); g.fill();
+                    for (const [y, c] of [[1120, '#5b3a6b'], [1240, '#3e2752'], [1380, '#24173a']]) {
+                        g.fillStyle = c; g.beginPath(); g.moveTo(0, 1600);
+                        for (let x = 0; x <= 900; x += 30) g.lineTo(x, y + Math.sin(x / 140 + y) * 60);
+                        g.lineTo(900, 1600); g.fill();
+                    }
+                    Calc.store.set('bgimg', cv.toDataURL('image/jpeg', .85));
+                    Calc.app.set({ bgImg: true, bgVeil: 25 });
+                });
             }
             if (extra === 'linemenu') { await page.evaluate(() => { const el = [...document.querySelectorAll('#v-office .tl')].find(e => e._line && e._line.v === '75'); el.click(); }); }
             await page.waitForTimeout(500);

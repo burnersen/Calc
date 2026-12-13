@@ -8,9 +8,9 @@
 
 **[⬇️ Neuestes Release herunterladen](../../releases/latest)** · **[☕ Spendier mir einen Kaffee](https://ko-fi.com/burnersen)**
 
-Ein Taschenrechner mit drei Modi: **Einfach** für schnell zwischendurch, **Wissenschaftlich** wie der Schulrechner von früher und **Büro** als Tischrechner mit mitlaufendem Papierstreifen und Werkzeugen für die Buchhaltung (MwSt, Dreisatz, Skonto, Zinsen …). Dazu vier **Extras**: ein **Rechenblatt** zum Rechnen wie auf einem Notizzettel, **Datum & Zeit** mit Arbeitstagen und Feiertagen aller Bundesländer, ein **Umrechner** für Einheiten und ein **Graph** mit Nullstellen, Hoch- und Tiefpunkten. Siebzehn Designs, eigene Farben, Deutsch und Englisch. Läuft im Browser und als App auf Handy, Tablet und Computer, randlos im Vollbild, und hält sich selbst aktuell.
+Ein Taschenrechner mit drei Modi: **Einfach** für schnell zwischendurch, **Wissenschaftlich** wie der Schulrechner von früher und **Büro** als Tischrechner mit mitlaufendem Papierstreifen und Werkzeugen für die Buchhaltung (MwSt, Dreisatz, Skonto, Zinsen …). Dazu vier **Extras**: ein **Rechenblatt** zum Rechnen wie auf einem Notizzettel, **Datum & Zeit** mit Arbeitstagen und Feiertagen aller Bundesländer, ein **Umrechner** für Einheiten und Währungen mit den Tageskursen der EZB und ein **Graph** mit Nullstellen, Hoch- und Tiefpunkten. Siebzehn Designs mit plastischen Tasten, eigene Farben und eigenes Hintergrundbild, Deutsch und Englisch. Läuft im Browser und als App auf Handy, Tablet und Computer, randlos im Vollbild, und hält sich selbst aktuell.
 
-Calc ist eine Web-App zum Installieren (PWA). Einmal geöffnet, liegt alles auf dem Gerät, und Calc läuft danach **komplett ohne Internet**, dauerhaft. Es gibt keinen Server, kein Konto, keine Datenbank. Alles, was du speicherst, bleibt in deinem Browser. Im Browser laufen schlichtes JavaScript und CSS, keine Frameworks, keine Abhängigkeiten, kein Build-Schritt, nichts wird von fremden Servern geladen.
+Calc ist eine Web-App zum Installieren (PWA). Einmal geöffnet, liegt alles auf dem Gerät, und Calc läuft danach **komplett ohne Internet**, dauerhaft. Es gibt keinen Server, kein Konto, keine Datenbank. Alles, was du speicherst, bleibt in deinem Browser. Im Browser laufen schlichtes JavaScript und CSS, keine Frameworks, keine Abhängigkeiten, kein Build-Schritt, nichts wird von fremden Servern geladen. Einzige Ausnahme: wer den Währungsrechner benutzt, holt einmal am Tag die Wechselkurse der EZB ab (über den freien Dienst Frankfurter, ohne Konto, ohne Daten von dir).
 
 `calc-install.php` hochladen, im Browser öffnen, fertig. Oder das ZIP entpacken und hochladen, das läuft auf jedem Webspace, auch ganz ohne PHP.
 
@@ -55,11 +55,16 @@ Calc ist eine Web-App zum Installieren (PWA). Einmal geöffnet, liegt alles auf 
     <td align="center"><img src="docs/de/klassik.png" alt="Wissenschaftlich im Design Schulklassiker, schieferblau mit weißen Tasten" width="230"><br><sub>Neu: Schulklassiker</sub></td>
     <td align="center"><img src="docs/de/achtziger.png" alt="Büro im Design Achtziger: Alu-Gehäuse, Segmentziffern" width="230"><br><sub>Neu: Achtziger</sub></td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/de/waehrung.png" alt="Währungsrechner im Design Schulklassiker: 250 Euro in alle Währungen, Kurse der EZB mit Datum" width="230"><br><sub>Neu in 1.3.0: Währungen mit EZB-Kursen</sub></td>
+    <td align="center"><img src="docs/de/hintergrund.png" alt="Einfach im Design Nacht mit eigenem Hintergrundbild als Gehäuse" width="230"><br><sub>Neu: eigenes Hintergrundbild</sub></td>
+    <td align="center"><img src="docs/de/farbmischer.png" alt="Farbmischer mit Reglern für Farbton, Sättigung und Helligkeit" width="230"><br><sub>Neu: Farbmischer mit Reglern</sub></td>
+  </tr>
 </table>
 
 <p align="center"><img src="docs/de/computer.png" alt="Büro-Modus am Computer: Papierstreifen links, Tischrechner rechts" width="820"><br><sub>Am Computer: Streifen links, Tischrechner rechts, alles per Tastatur bedienbar</sub></p>
 
-<sub>Screenshots von Version 1.2.0. Die Rechnungen sind erfunden.</sub>
+<sub>Screenshots von Version 1.3.0. Die Rechnungen sind erfunden.</sub>
 
 > 💜 **Gefällt dir Calc?** Ein ⭐ auf GitHub ist die einfachste Art, mir das zu sagen. Oder [erzähl mir, wofür du es nutzt](../../issues/new), ich lese jede Nachricht. Danke, dass du da bist!
 
@@ -119,7 +124,7 @@ Extra große Tasten und ein Streifen, auf dem jeder Schritt mitläuft, wie bei e
 - **Kalkulation:** Einkaufspreis mit Aufschlag, Marge oder Verkaufspreis, dazu Gewinn, Aufschlag und Marge in Prozent.
 - **Zinsen:** Kapital, Zinssatz, von bis oder Tage, nach 30/360 (deutsche Methode) oder taggenau.
 - **Prozent:** p % von G, Anteil in Prozent, Änderung in Prozent.
-- **Währung** mit eigenem Kurs, ganz ohne Internet.
+- **Währung** mit eigenem Kurs, ganz ohne Internet, oder per Tipp mit dem aktuellen Kurs der EZB.
 
 **Der Papierstreifen:**
 
@@ -155,7 +160,9 @@ Rechnen wie auf einem Notizzettel: Zeile für Zeile, Text ist erlaubt, rechts st
 
 ### Umrechner
 
-Länge, Fläche, Volumen, Gewicht, Temperatur, Geschwindigkeit, Zeit, Datenmenge, Energie, Leistung, Druck, Winkel und Zahlensysteme (dezimal, binär, oktal, hex, beliebig groß). Ein Wert, alle Einheiten auf einen Blick, mit exakten Faktoren. Antippen des Namens macht die Einheit zur Ausgangseinheit, Antippen des Werts kopiert ihn.
+**Währung** mit den Tageskursen der Europäischen Zentralbank (über 30 Währungen, Euro, Dollar, Pfund und Franken zuerst). Calc holt die Kurse einmal am Tag nach 16:30 und merkt sie sich, ohne Netz gelten die zuletzt geholten, ihr Datum steht immer dabei. „Neu laden“ holt sofort (höchstens einmal pro Minute). Gerechnet wird exakt über den Euro, angezeigt mit zwei Nachkommastellen.
+
+Dazu Länge, Fläche, Volumen, Gewicht, Temperatur, Geschwindigkeit, Zeit, Datenmenge, Energie, Leistung, Druck, Winkel und Zahlensysteme (dezimal, binär, oktal, hex, beliebig groß). Ein Wert, alle Einheiten auf einen Blick, mit exakten Faktoren. Antippen des Namens macht die Einheit zur Ausgangseinheit, Antippen des Werts kopiert ihn.
 
 ### Graph
 
@@ -173,9 +180,12 @@ Bis zu drei Funktionen, geschrieben wie im Heft: `x^2 - 2x - 3`, `2x(x-1,5)`, `s
   - **Kontrast:** Schwarz, Weiß und Signalgelb, für beste Lesbarkeit
   - **Salbei**, **Sand**, **Lavendel**, **Ozean**, **Graphit** (echtes Schwarz) und **Mokka** seit 1.1.0
   - Seit 1.2.0 vier Designs im Stil bekannter Schulrechner, alle eigene Gestaltungen ohne Marken: **Schulklassiker** (schieferblau, weiße Tasten, hellblaue Zweitbelegung), **Solar** (dunkles Gehäuse mit Solarzelle, gelbe Zweitbelegung), **Grafikrechner** (schwarz mit hellem Display) und **Achtziger** (Alu-Gehäuse, Segmentziffern)
+- **Schulklassiker** ist seit 1.3.0 das Design beim ersten Start.
+- **Plastische Tasten:** jede Taste bekommt einen leichten Farbverlauf im eigenen Farbton, so wirkt sie wie gewölbt, die Lesbarkeit bleibt dabei erhalten. Abschaltbar in den Einstellungen („Tasten plastisch“) und im Farbmischer für jede Fläche einzeln (Ziffern, Rechenzeichen, Funktionen, Gleich, Löschen, Anzeige …).
+- **Eigenes Hintergrundbild:** unter Design ein Foto wählen, es wird zum Gehäuse hinter Anzeige und Tasten. Die Tasten behalten die Farben des Designs, ein Schleier in Gehäusefarbe (Regler) macht das Bild ruhiger. Das Bild wird auf Bildschirmgröße verkleinert und bleibt nur auf dem Gerät.
 - **Wie das Gerät:** wechselt mit der Hell/Dunkel-Einstellung des Geräts zwischen deinem Tag- und deinem Nacht-Favoriten.
 - **Gut lesbar:** jede Schrift auf jeder Taste hat mindestens 4,5:1 Kontrast, die Anzeige 7:1. Das prüft ein automatischer Test bei jeder Änderung.
-- **Farbmischer:** ein Design als Grundlage nehmen und Akzent, Hintergrund, Gehäuse, Anzeige, Ziffern-, Rechen-, Funktions-, Gleich- und Löschtasten, Zweitbelegung und Papierstreifen selbst färben. Die Änderung siehst du sofort am echten Rechner. Jede Zeile zeigt den Kontrast, die Schrift passt sich auf Wunsch selbst an, „Kontrast reparieren“ macht alles mit einem Tipp lesbar, „Passend zur Akzentfarbe“ baut aus einer Farbe ein ganzes Design. Dazu Rundung der Tasten und Schrift der Anzeige.
+- **Farbmischer:** ein Design als Grundlage nehmen und Akzent, Hintergrund, Gehäuse, Anzeige, Ziffern-, Rechen-, Funktions-, Gleich- und Löschtasten, Zweitbelegung und Papierstreifen selbst färben. Die Änderung siehst du sofort am echten Rechner. Jede Zeile zeigt den Kontrast, die Schrift passt sich auf Wunsch selbst an, „Kontrast reparieren“ macht alles mit einem Tipp lesbar, „Passend zur Akzentfarbe“ baut aus einer Farbe ein ganzes Design. Seit 1.3.0 mit Reglern für Farbton, Sättigung und Helligkeit, Farbwähler und Farbcode. **Beim Ziehen an einem Regler verschwindet das Fenster** und gibt den Blick auf den Rechner frei, du siehst die Farbe live, beim Loslassen ist das Fenster wieder da. Dazu Rundung der Tasten und Schrift der Anzeige.
 - **Eigene Designs** mit Namen speichern, beliebig viele, als Datei weitergeben und laden.
 
 ## Bedienung
@@ -240,7 +250,7 @@ calc-update.php       Selbst-Update auf dem Server (neue Releases von GitHub, ge
 sw.js                 Service Worker: Offline-Vorrat mit Dateiliste und Prüfsumme
 manifest.webmanifest  App-Name, Symbole, Verknüpfungen
 app/js/               decimal.js (exakte Dezimalzahlen), engine.js (Ausdrücke), office.js (Tischrechner), tools.js (Büro-Werkzeuge),
-                      extras.js (Rechenblatt, Datum, Umrechner, Graph), extras-views.js,
+                      extras.js (Rechenblatt, Datum, Umrechner, Graph), extras-views.js, fx.js (EZB-Kurse),
                       format.js, views.js, theme.js, ui.js, settings.js, app.js, i18n.js (Englisch) …
 app/css/              themes.css (die Designs), app.css (Aufbau)
 app/fonts/            Inter, Manrope, Space Grotesk, JetBrains Mono, DSEG (alle SIL Open Font License)

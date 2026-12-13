@@ -145,6 +145,67 @@
         return { base: id, vars: {}, id };
     }
 
+    /* ---------- eigenes Hintergrundbild ---------- */
+    const veilOf = s => Math.max(0, Math.min(85, s.bgVeil == null ? 30 : +s.bgVeil || 0));
+    /** Bild als Gehäuse: oben ein Schleier in der Gehäusefarbe des Designs, damit Anzeige und Knöpfe darauf gut lesbar bleiben */
+    function bgCss(img, veil) {
+        const v = 'color-mix(in srgb, var(--body-solid) ' + veil + '%, transparent)';
+        return 'linear-gradient(' + v + ', ' + v + '), url("' + img + '") center / cover no-repeat var(--body-solid)';
+    }
+    function bgPaint(s) {
+        if (s.bgImg === false) return null;
+        const img = C.store.get('bgimg', null);
+        return typeof img === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(img) ? bgCss(img, veilOf(s)) : null;
+    }
+    /** Bild vom Gerät holen, auf Bildschirmgröße verkleinern und als JPEG merken (iPhone-Fotos kommen als JPEG an) */
+    async function loadBg(file) {
+        const url = URL.createObjectURL(file);
+        try {
+            const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+            const want = Math.min(2000, Math.round(Math.max(screen.width, screen.height) * Math.min(2, devicePixelRatio || 1)));
+            for (const [max, q] of [[want, .82], [1400, .75], [1000, .7]]) {
+                const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+                const cv = document.createElement('canvas');
+                cv.width = Math.max(1, Math.round(img.naturalWidth * k)); cv.height = Math.max(1, Math.round(img.naturalHeight * k));
+                cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+                const data = cv.toDataURL('image/jpeg', q);
+                if (C.store.set('bgimg', data)) return true;
+            }
+            return false;
+        } catch (e) { return false; } finally { URL.revokeObjectURL(url); }
+    }
+    function bgSection(onChange) {
+        const box = h('div', { class: 'bgsec' });
+        const file = h('input', { type: 'file', accept: 'image/*', hidden: true });
+        file.addEventListener('change', async () => {
+            const f = file.files && file.files[0];
+            file.value = '';
+            if (!f) return;
+            if (await loadBg(f)) { C.app.set({ bgImg: true }); fill(); onChange && onChange(); }
+            else C.ui.toast(t('Das Bild konnte nicht geladen werden.'));
+        });
+        const fill = () => {
+            const has = !!bgPaint(Object.assign({}, C.settings, { bgImg: true }));
+            const veil = h('input', { type: 'range', min: 0, max: 85, step: 1, value: veilOf(C.settings), 'aria-label': t('Schleier') });
+            veil.addEventListener('input', () => { C.settings.bgVeil = +veil.value; apply(C.settings); });
+            veil.addEventListener('change', () => C.app.set({ bgVeil: +veil.value }, true));
+            peekOnDrag(veil);
+            const on = h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-checked': String(C.settings.bgImg !== false), 'aria-label': t('Bild zeigen') });
+            on.addEventListener('click', () => { C.app.set({ bgImg: C.settings.bgImg === false }); on.setAttribute('aria-checked', String(C.settings.bgImg !== false)); });
+            box.replaceChildren(
+                h('h3', null, t('Eigenes Hintergrundbild')),
+                h('p', null, t('Ein Foto als Gehäuse hinter Anzeige und Tasten. Die Tasten behalten die Farben des Designs.')),
+                has ? h('div', { class: 'row' }, h('span', null, t('Bild zeigen')), on) : null,
+                has ? h('label', { class: 'sl veil' }, h('span', null, t('Schleier'), h('small', null, t('macht das Bild ruhiger, damit alles gut lesbar bleibt'))), veil) : null,
+                h('div', { class: 'row btns' },
+                    h('button', { type: 'button', class: 'btn', on: { click: () => file.click() } }, C.ui.icon('upload'), has ? t('Anderes Bild') : t('Bild wählen')),
+                    has ? h('button', { type: 'button', class: 'btn dan', on: { click: () => { C.store.del('bgimg'); C.app.set({ bgImg: true }); fill(); onChange && onChange(); } } }, C.ui.icon('trash'), t('Bild entfernen')) : null),
+                file);
+        };
+        fill();
+        return box;
+    }
+
     function apply(s, draft) {
         const r = draft || resolve(s);
         const root = document.documentElement;
@@ -163,6 +224,9 @@
             else if (hexRgb(paint)) { const gr = gradient(bg, readVar(fgk, root)); if (gr) paints['--' + g + '-paint'] = gr; }
         }
         for (const k in paints) { root.style.setProperty(k, paints[k]); vars[k] = paints[k]; if (!applied.includes(k)) applied.push(k); }
+        // eigenes Hintergrundbild als Gehäuse (die Tasten bleiben wie im Design)
+        const bg = !draft || draft.bgPreview !== false ? bgPaint(s) : null;
+        if (bg) { root.style.setProperty('--body-paint', bg); if (!applied.includes('--body-paint')) applied.push('--body-paint'); }
         cs = getComputedStyle(root);
         if (cs.getPropertyValue('--lcd').trim() === '1') root.dataset.lcd = ''; else delete root.dataset.lcd;
         const big = innerWidth >= 600 && innerHeight >= 640;
@@ -170,7 +234,7 @@
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.content = tc;
         // für boot.js: beim nächsten Start sofort richtig, ohne Aufblitzen
-        if (!draft) C.store.set('paint', { theme: r.base, vars, tc, motion: s.motion });
+        if (!draft) C.store.set('paint', { theme: r.base, vars, tc, motion: s.motion, bgVeil: bg ? veilOf(s) : null });
         root.dataset.motion = s.motion === 'off' ? 'off' : 'auto';
     }
 
@@ -225,7 +289,8 @@
                 grid,
                 h('h3', null, t('Wie das Gerät')),
                 h('p', null, t('Folgt der Einstellung „Hell“ oder „Dunkel“ deines Geräts.')),
-                favBox),
+                favBox,
+                bgSection()),
             foot: [
                 h('button', { type: 'button', class: 'btn pri', on: { click: () => mixer() } }, C.ui.icon('palette'), t('Farben anpassen')),
                 h('button', { type: 'button', class: 'btn', on: { click: importTheme } }, C.ui.icon('upload'), t('Design laden')),
@@ -510,5 +575,5 @@
         });
     }
 
-    C.theme = { THEMES, apply, picker, mixer, resolve, ratio, bestText, mix, hexRgb, customs, mini, expand, gradient, hexHsl, hslHex, gradOn, peekOnDrag };
+    C.theme = { THEMES, apply, picker, mixer, resolve, ratio, bestText, mix, hexRgb, customs, mini, expand, gradient, hexHsl, hslHex, gradOn, peekOnDrag, bgCss, bgPaint, loadBg };
 })(self.Calc = self.Calc || {});

@@ -1,4 +1,4 @@
-/* Calc – Speichern auf dem Gerät (localStorage). Alles bleibt hier, nichts geht ins Netz.
+/* Calc – Speichern auf dem Gerät (localStorage). Alles bleibt hier, nichts geht ins Netz (nur die Wechselkurse werden geholt, siehe fx.js).
    Schlüssel beginnen mit calc_, wie kf_ bei Kaufen. */
 (function (C) {
     'use strict';
@@ -49,6 +49,8 @@
         grouping: true,        // Tausendertrenner in der Anzeige
         confirmClear: true,
         keyGrad: true,         // plastische Tasten: leichter Farbverlauf im eigenen Farbton (pro Fläche im Farbmischer abschaltbar)
+        bgImg: true,           // eigenes Hintergrundbild zeigen (das Bild selbst liegt unter bgimg)
+        bgVeil: 30,            // Schleier über dem Bild in Prozent
         peek: true,            // Farbmischer: beim Ziehen am Regler verschwindet das Fenster und zeigt den Rechner
         fullscreen: true,      // installierte App auf Android: beim ersten Tippen ins Vollbild (ohne Leisten)
     };
