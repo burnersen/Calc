@@ -38,6 +38,7 @@ Danach liegen in `dist/`:
 
 ```sh
 node tests/geraete.js                      # Handy, Tablet, Computer, hoch und quer, alle Designs, plus Offline-Test
+bash tests/update.sh                       # Selbst-Update auf dem Server gegen ein nachgebautes GitHub (nach dem Bauen)
 SHOTS=1 OUT=/tmp/bilder node tests/geraete.js   # dazu Bildschirmfotos
 node tools/make-icons.js && php tools/shrink-png.php app/icons    # App-Symbole aus tools/icon-src/
 node tools/screenshots.js && php tools/shrink-png.php docs app/shots   # Bilder für die README

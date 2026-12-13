@@ -38,6 +38,12 @@ const SHOTS = [
     ['quer', phoneLand, 'sci', 'schule'],
     ['computer', desk, 'office', 'klar'],
     ['computer-wissenschaftlich', desk, 'sci', 'aurora'],
+    ['werkzeuge', phone, 'office', 'sand', 'tools'],
+    ['salbei', phone, 'basic', 'salbei'],
+    ['ozean', phone, 'sci', 'ozean'],
+    ['mokka', phone, 'office', 'mokka'],
+    ['lavendel', phone, 'basic', 'lavendel'],
+    ['graphit', phone, 'basic', 'graphit'],
 ];
 
 function serve() {
@@ -88,6 +94,10 @@ function serve() {
                 await page.waitForTimeout(300);
                 await page.evaluate(() => { const i = document.querySelector('.mrow input[type=color]'); i.value = '#0d9488'; i.dispatchEvent(new Event('input')); });
                 await page.click('.chips button >> nth=7').catch(() => {});
+            }
+            if (extra === 'tools') {
+                await page.evaluate(() => { const o = Calc.app.views.office; o.setEntry('2380'); o.openTools(); });
+                await page.click('dialog.sheet .tool-tabs button >> nth=3');
             }
             if (extra === 'linemenu') { await page.evaluate(() => { const el = [...document.querySelectorAll('#v-office .tl')].find(e => e._line && e._line.v === '75'); el.click(); }); }
             await page.waitForTimeout(500);

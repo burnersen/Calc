@@ -7,7 +7,7 @@
    Einstellungen, Verlauf und Streifen liegen nicht hier, sondern im Speicher des Browsers (localStorage). */
 'use strict';
 const VERSION = '1.1.0';
-const BUILD = '5c3e074825ac';
+const BUILD = '78fd7c917254';
 const FILES = [
     './',
     'index.html',
