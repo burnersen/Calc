@@ -3,7 +3,9 @@
     'use strict';
     const t = (s, v) => C.t(s, v);
     const { h } = C.ui;
-    const MODES = ['basic', 'sci', 'office'];
+    const MODES = ['basic', 'sci', 'office', 'sheet', 'date', 'units', 'graph'];
+    const EXTRAS = { sheet: ['Rechenblatt', 'Blatt', 'note'], date: ['Datum & Zeit', 'Datum', 'history'], units: ['Umrechner', 'Maße', 'arrow'], graph: ['Graph', 'Graph', 'zoomin'] };
+    const segIndex = m => Math.min(MODES.indexOf(m), 3);
     const root = document.documentElement;
 
     C.VERSION = (document.querySelector('meta[name="calc-version"]') || {}).content || '';
@@ -37,12 +39,16 @@
             const go = () => {
                 root.dataset.mode = m;
                 for (const k of MODES) app.views[k].el.classList.toggle('on', k === m);
-                document.querySelectorAll('.seg button').forEach((b, i) => { b.setAttribute('aria-selected', String(MODES[i] === m)); b.tabIndex = MODES[i] === m ? 0 : -1; });
-                document.querySelector('.seg').style.setProperty('--i', String(MODES.indexOf(m)));
+                document.querySelectorAll('.seg button').forEach((b, i) => { b.setAttribute('aria-selected', String(segIndex(m) === i)); b.tabIndex = segIndex(m) === i ? 0 : -1; });
+                document.querySelector('.seg').style.setProperty('--i', String(segIndex(m)));
+                if (EXTRAS[m]) C.store.set('extra', m);
+                extraLabel();
                 const hb = document.getElementById('btnHist');
-                hb.replaceChildren(C.ui.icon(m === 'office' ? 'archive' : 'history'));
-                hb.setAttribute('aria-label', m === 'office' ? t('Archiv') : t('Verlauf'));
+                const hist = m === 'office' || m === 'sheet' ? 'archive' : 'history';
+                hb.replaceChildren(C.ui.icon(hist));
+                hb.setAttribute('aria-label', m === 'office' ? t('Archiv') : m === 'sheet' ? t('Blätter') : t('Verlauf'));
                 hb.title = hb.getAttribute('aria-label');
+                hb.style.visibility = app.views[m].history ? '' : 'hidden';
                 C.store.set('mode', m);
                 app.views[m].render();
                 requestAnimationFrame(() => app.views[m].render());
@@ -116,7 +122,23 @@
         app.views.sci = new C.ExprView('sci');
         if (C.settings.sciAngle) app.views.sci.calc.angle = C.settings.sciAngle;
         app.views.office = new C.OfficeView();
-        stage.replaceChildren(app.views.basic.el, app.views.sci.el, app.views.office.el);
+        app.views.sheet = new C.SheetView();
+        app.views.date = new C.DateView();
+        app.views.units = new C.UnitsView();
+        app.views.graph = new C.GraphView();
+        stage.replaceChildren(...MODES.map(m => app.views[m].el));
+    }
+    /** Vierter Knopf im Umschalter: zeigt das zuletzt benutzte Extra, Antippen öffnet die Auswahl */
+    function extraLabel() {
+        const b = document.querySelectorAll('.seg button')[3];
+        if (!b) return;
+        const m = EXTRAS[app.mode] ? app.mode : null;
+        const long = b.querySelector('.long'), short = b.querySelector('.short');
+        long.textContent = m ? t(EXTRAS[m][0]) : t('Extras');
+        short.textContent = m ? t(EXTRAS[m][1]) : t('Extras');
+    }
+    function extrasMenu(anchor) {
+        C.ui.menu(anchor, Object.keys(EXTRAS).map(k => ({ label: t(EXTRAS[k][0]), icon: EXTRAS[k][2], checked: app.mode === k, on: () => app.setMode(k) })));
     }
     function rebuild() {
         build();
@@ -125,13 +147,14 @@
 
     function bar() {
         const seg = document.querySelector('.seg');
+        const segMode = i => (i < 3 ? MODES[i] : (EXTRAS[app.mode] ? app.mode : C.store.get('extra', 'sheet')));
         seg.querySelectorAll('button').forEach((b, i) => {
-            b.addEventListener('click', () => app.setMode(MODES[i]));
+            b.addEventListener('click', () => (i === 3 ? extrasMenu(b) : app.setMode(MODES[i])));
             b.addEventListener('keydown', e => {
                 if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
                     e.preventDefault();
-                    const j = (i + (e.key === 'ArrowRight' ? 1 : 2)) % 3;
-                    app.setMode(MODES[j]);
+                    const j = (i + (e.key === 'ArrowRight' ? 1 : 3)) % 4;
+                    app.setMode(segMode(j));
                     seg.querySelectorAll('button')[j].focus();
                 }
             });
@@ -142,16 +165,16 @@
         seg.addEventListener('pointerup', e => {
             if (sx == null) return;
             const dx = e.clientX - sx; sx = null;
-            if (Math.abs(dx) > 50) app.setMode(MODES[Math.max(0, Math.min(2, MODES.indexOf(app.mode) + (dx > 0 ? 1 : -1)))]);
+            if (Math.abs(dx) > 50) app.setMode(segMode(Math.max(0, Math.min(3, segIndex(app.mode) + (dx > 0 ? 1 : -1)))));
         });
-        document.getElementById('btnHist').addEventListener('click', () => app.mode === 'office' ? app.views.office.archive() : app.views[app.mode].history());
+        document.getElementById('btnHist').addEventListener('click', () => (app.mode === 'office' ? app.views.office.archive() : app.views[app.mode].history && app.views[app.mode].history()));
         document.getElementById('btnTheme').addEventListener('click', () => C.theme.picker());
         document.getElementById('btnMenu').addEventListener('click', e => C.ui.menu(e.currentTarget, [
             { label: t('Einstellungen'), icon: 'settings', on: () => C.settingsUI.open() },
             { label: t('Design'), icon: 'palette', on: () => C.theme.picker() },
             { label: t('Farben anpassen'), icon: 'drop', on: () => C.theme.mixer() },
             { sep: true },
-            app.mode === 'office' ? { label: t('Archiv'), icon: 'archive', on: () => app.views.office.archive() } : { label: t('Verlauf'), icon: 'history', on: () => app.views[app.mode].history() },
+            app.mode === 'office' ? { label: t('Archiv'), icon: 'archive', on: () => app.views.office.archive() } : app.mode === 'sheet' ? { label: t('Blätter'), icon: 'archive', on: () => app.views.sheet.history() } : app.views[app.mode].history ? { label: t('Verlauf'), icon: 'history', on: () => app.views[app.mode].history() } : null,
             { label: t('Hilfe und Tastenkürzel'), icon: 'help', on: () => C.settingsUI.help() },
             app.canFullscreen() ? { label: app.isFullscreen() ? t('Vollbild beenden') : t('Vollbild'), icon: 'expand', on: () => app.toggleFullscreen() } : null,
             matchMedia('(display-mode: standalone)').matches || navigator.standalone ? null : { label: t('Als App installieren'), icon: 'install', on: () => app.install() },
@@ -165,8 +188,8 @@
             const tag = (e.target && e.target.tagName) || '';
             if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (e.target && e.target.isContentEditable)) return;
             if (C.ui.anyOpen()) return;
-            if (e.altKey && /^[123]$/.test(e.key)) { e.preventDefault(); app.setMode(MODES[+e.key - 1]); return; }
-            if (e.altKey && /^Digit[123]$/.test(e.code)) { e.preventDefault(); app.setMode(MODES[+e.code.slice(5) - 1]); return; }
+            if (e.altKey && /^Digit[1-7]$/.test(e.code)) { e.preventDefault(); app.setMode(MODES[+e.code.slice(5) - 1]); return; }
+            if (e.altKey && /^[1-7]$/.test(e.key)) { e.preventDefault(); app.setMode(MODES[+e.key - 1]); return; }
             if (e.key === '?' || e.key === 'F1') { e.preventDefault(); C.settingsUI.help(); return; }
             const v = app.views[app.mode];
             if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C')) {
