@@ -48,6 +48,7 @@
         wake: false,           // Bildschirm anlassen
         grouping: true,        // Tausendertrenner in der Anzeige
         confirmClear: true,
+        fullscreen: true,      // installierte App auf Android: beim ersten Tippen ins Vollbild (ohne Leisten)
     };
     store.settings = function () {
         const s = Object.assign({}, store.DEFAULTS, store.get('settings', {}));

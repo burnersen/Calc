@@ -8,7 +8,7 @@
 
 **[⬇️ Neuestes Release herunterladen](../../releases/latest)** · **[☕ Spendier mir einen Kaffee](https://ko-fi.com/burnersen)**
 
-Ein Taschenrechner mit drei Modi: **Einfach** für schnell zwischendurch, **Wissenschaftlich** wie der Schulrechner von früher und **Büro** als Tischrechner mit mitlaufendem Papierstreifen. Sieben Designs, eigene Farben, Deutsch und Englisch.
+Ein Taschenrechner mit drei Modi: **Einfach** für schnell zwischendurch, **Wissenschaftlich** wie der Schulrechner von früher und **Büro** als Tischrechner mit mitlaufendem Papierstreifen und Werkzeugen für die Buchhaltung (MwSt, Dreisatz, Skonto, Zinsen …). Dreizehn Designs, eigene Farben, Deutsch und Englisch. Läuft im Browser und als App auf Handy, Tablet und Computer, randlos im Vollbild, und hält sich selbst aktuell.
 
 Calc ist eine Web-App zum Installieren (PWA). Einmal geöffnet, liegt alles auf dem Gerät, und Calc läuft danach **komplett ohne Internet**, dauerhaft. Es gibt keinen Server, kein Konto, keine Datenbank. Alles, was du speicherst, bleibt in deinem Browser. Im Browser laufen schlichtes JavaScript und CSS, keine Frameworks, keine Abhängigkeiten, kein Build-Schritt, nichts wird von fremden Servern geladen.
 
@@ -35,11 +35,21 @@ Calc ist eine Web-App zum Installieren (PWA). Einmal geöffnet, liegt alles auf 
     <td align="center"><img src="docs/de/streifen.png" alt="Eine Zeile auf dem Streifen antippen: Notiz, Wert korrigieren, in die Anzeige holen, löschen" width="230"><br><sub>Streifen: Zeile antippen</sub></td>
     <td align="center" colspan="2"><img src="docs/de/quer.png" alt="Schulrechner im Querformat: Funktionen links, Zahlen rechts" width="460"><br><sub>Im Querformat liegen die Tasten nebeneinander</sub></td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/de/werkzeuge.png" alt="Büro-Werkzeuge im Design Sand: Skonto mit Zahlungszielen" width="230"><br><sub>Neu: Büro-Werkzeuge (MwSt, Skonto …)</sub></td>
+    <td align="center"><img src="docs/de/salbei.png" alt="Einfach im Design Salbei" width="230"><br><sub>Neu: Salbei, ruhiges Grün</sub></td>
+    <td align="center"><img src="docs/de/mokka.png" alt="Büro im Design Mokka mit hellem Papierstreifen" width="230"><br><sub>Neu: Mokka, Streifen wie Papier</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/de/ozean.png" alt="Wissenschaftlich im Design Ozean" width="230"><br><sub>Neu: Ozean, Blau mit Türkis</sub></td>
+    <td align="center"><img src="docs/de/lavendel.png" alt="Einfach im Design Lavendel mit runden Tasten" width="230"><br><sub>Neu: Lavendel</sub></td>
+    <td align="center"><img src="docs/de/graphit.png" alt="Einfach im Design Graphit, echtes Schwarz" width="230"><br><sub>Neu: Graphit, echtes Schwarz</sub></td>
+  </tr>
 </table>
 
 <p align="center"><img src="docs/de/computer.png" alt="Büro-Modus am Computer: Papierstreifen links, Tischrechner rechts" width="820"><br><sub>Am Computer: Streifen links, Tischrechner rechts, alles per Tastatur bedienbar</sub></p>
 
-<sub>Screenshots von Version 1.0.1. Die Rechnungen sind erfunden.</sub>
+<sub>Screenshots von Version 1.1.0. Die Rechnungen sind erfunden.</sub>
 
 > 💜 **Gefällt dir Calc?** Ein ⭐ auf GitHub ist die einfachste Art, mir das zu sagen. Oder [erzähl mir, wofür du es nutzt](../../issues/new), ich lese jede Nachricht. Danke, dass du da bist!
 
@@ -86,6 +96,20 @@ Extra große Tasten und ein Streifen, auf dem jeder Schritt mitläuft, wie bei e
 - **Steuer:** **+MwSt** rechnet von netto auf brutto, **−MwSt** von brutto auf netto, auf dem Streifen mit allen drei Beträgen. Steuersatz 19 %, 7 % oder ein eigener.
 - **MU** (Aufschlag auf Marge: Einkaufspreis MU 20 % = Verkaufspreis), **Δ%** (Änderung in Prozent: alt Δ% neu =), **%** mit Aufschlag und Rabatt, **GT**, **M+ / M− / MR / MC**, **±**, **00** oder **000**, **CE** und **C**.
 - **Postenzähler:** wie viele Beträge in der Summe stecken.
+- **Rechnet wie die Buchhaltung es braucht:** intern exakt, gerundet wird nur, was gedruckt wird, und jede gedruckte Zahl ist genau die, mit der weitergerechnet wird. 0,333 + 0,333 + 0,334 ergibt 1,00, 10 ÷ 3 × 3 ergibt 10,00. Steuer wird je Rechnung auf den Cent gerundet, Netto + Steuer ist immer exakt Brutto.
+- **Konstante:** nochmal „=“ wiederholt die letzte Rechnung (5 + 3 = = = ergibt 8, 11, 14). **200 + 10 %** zeigt den Prozentwert 20, danach + für 220 oder − für 180.
+
+**Büro-Werkzeuge** (Rechner-Symbol am Streifen, am Computer <kbd>W</kbd>). Der Betrag aus der Anzeige wird übernommen, das Ergebnis kommt per Tipp beschriftet auf den Streifen oder in die Anzeige:
+
+- **MwSt:** Netto, Steuer und Brutto in einem, aus jedem der drei, 19 %, 7 %, 0 % oder eigener Satz.
+- **Gemischte Rechnung:** Positionen mit 19 % und 7 %, Steuer je Satz auf die Netto-Summe, wie auf einer Rechnung.
+- **Dreisatz:** gerade (je mehr, desto mehr) und umgekehrt.
+- **Skonto:** Zahlbetrag, Abzug, Zahlungsziele mit Datum, darin enthaltene MwSt und was das Skonto als Jahreszins bedeutet.
+- **Rabatt**, auch mehrere hintereinander (10 % und dann 3 %), mit dem Rabatt insgesamt.
+- **Kalkulation:** Einkaufspreis mit Aufschlag, Marge oder Verkaufspreis, dazu Gewinn, Aufschlag und Marge in Prozent.
+- **Zinsen:** Kapital, Zinssatz, von bis oder Tage, nach 30/360 (deutsche Methode) oder taggenau.
+- **Prozent:** p % von G, Anteil in Prozent, Änderung in Prozent.
+- **Währung** mit eigenem Kurs, ganz ohne Internet.
 
 **Der Papierstreifen:**
 
@@ -99,7 +123,7 @@ Extra große Tasten und ein Streifen, auf dem jeder Schritt mitläuft, wie bei e
 
 ## Aussehen
 
-- **Sieben Designs**, die sich nicht nur in der Farbe unterscheiden, sondern auch in Tastenform, Schatten und Schrift:
+- **Dreizehn Designs**, die sich nicht nur in der Farbe unterscheiden, sondern auch in Tastenform, Schatten und Schrift:
   - **Klar:** hell, luftig, ruhig
   - **Nacht:** tiefes Dunkel mit Bernstein, runde Tasten
   - **Aurora:** Nordlicht hinter Glas
@@ -119,6 +143,7 @@ Extra große Tasten und ein Streifen, auf dem jeder Schritt mitläuft, wie bei e
 - **Anzeige:** darüber wischen löscht die letzte Ziffer, lange drücken zum Kopieren und Einfügen, doppelt tippen kopiert.
 - **Zahlenformat** 1.234,5 oder 1,234.5 oder 1 234,5 oder 1’234.5, Tausenderpunkte abschaltbar.
 - **Bildschirm anlassen**, solange Calc offen ist (abschaltbar).
+- **Passt sich jedem Bildschirm an**, vom kleinen iPhone bis zum 4K-Monitor, hoch und quer, auch in Split View am iPad. Ein automatischer Test prüft jede Gerätegröße in jedem Design.
 
 **Am Computer** geht alles mit der Tastatur, die gedrückte Taste leuchtet auf dem Bildschirm mit auf. <kbd>?</kbd> zeigt alle Kürzel.
 
@@ -141,7 +166,8 @@ Extra große Tasten und ein Streifen, auf dem jeder Schritt mitläuft, wie bei e
 
 - **Einmal laden reicht.** Beim ersten Öffnen legt Calc jede Datei auf dem Gerät ab: Seite, Programm, alle Designs, alle Schriften, alle Symbole. Danach startet Calc auch im Flugmodus, dauerhaft.
 - **Installieren:** am Handy über „Zum Home-Bildschirm“ (iPhone, iPad: Teilen-Knopf) oder „App installieren“ (Android), am Computer über das Symbol in der Adresszeile (Chrome, Edge) oder „Zum Dock hinzufügen“ (Safari am Mac). Calc hat dann ein eigenes Symbol und ein eigenes Fenster. Lange auf das Symbol drücken bietet die drei Modi direkt an. In den Einstellungen steht eine Anleitung passend zum Gerät.
-- **Updates kommen von selbst:** mit Netz schaut der Browser nach einer neuen Version und lädt sie im Hintergrund. Calc fragt dann „Jetzt laden“, damit keine Rechnung mittendrin verschwindet.
+- **Randlos wie eine echte App:** installiert füllt Calc den ganzen Bildschirm, der Hintergrund läuft bis unter die Statusleiste und bis ganz nach unten. Im Querformat blenden iPhone und iPad die Statusleiste ganz aus. Auf Android geht Calc beim ersten Tippen ins echte Vollbild ohne Leisten (abschaltbar), am Computer gibt es „Vollbild“ im Menü. Die Uhrzeit oben im Hochformat kann auf dem iPhone keine Web-App ausblenden, das erlaubt Apple nur echten Apps.
+- **Updates kommen von selbst:** beim Start, beim Zurückkommen in die App und wenn das Netz wiederkommt, schaut Calc nach einer neuen Version, lädt sie im Hintergrund komplett und übernimmt sie im nächsten ruhigen Moment, ohne Nachfrage. Was du gerechnet hast, ist danach wieder da. Ohne Netz startet Calc ganz normal aus dem Vorrat.
 - **Deine Daten bleiben auf dem Gerät:** Einstellungen, Designs, Verlauf, Streifen und Archiv liegen im Speicher des Browsers. Calc schickt nichts weg und lädt nichts von fremden Servern. Für den Umzug auf ein anderes Gerät gibt es **Sicherung als Datei** in den Einstellungen.
 
 ## Installation
@@ -160,12 +186,15 @@ Calc braucht nur einen Webspace mit **HTTPS** (ohne HTTPS gibt es keine Installa
 
 ## Aktualisieren
 
-Den neuen `calc-install.php` hochladen und aufrufen, oder das neue ZIP darüber entpacken. Wer Calc schon benutzt, bekommt die neue Version beim nächsten Öffnen. Einstellungen, Verlauf und Streifen bleiben auf den Geräten erhalten, sie liegen ja nie auf dem Server.
+**Von selbst (ab 1.1.0, mit PHP):** der Installer legt `calc-update.php` an. Calc ruft die Datei beim Start leise auf, und höchstens alle 10 Minuten schaut sie bei GitHub nach dem neuesten Release. Ist es neuer, lädt sie den Installer, prüft die Prüfsumme aus `SHA256SUMS` und jede einzelne Datei und tauscht dann alles in einem Rutsch aus. Nie eine ältere Version, bei jedem Fehler bleibt alles, wie es war. Was zuletzt passiert ist, zeigt `calc-update.php?status`. Abschalten: eine leere Datei `.calc-noupdate` in den Ordner legen.
+
+**Von Hand:** den neuen `calc-install.php` hochladen und aufrufen, oder das neue ZIP darüber entpacken. Wer Calc schon benutzt, bekommt die neue Version beim nächsten Öffnen. Einstellungen, Verlauf und Streifen bleiben auf den Geräten erhalten, sie liegen ja nie auf dem Server.
 
 ## Aufbau
 
 ```
 index.html            die Seite (Version steht hier: <meta name="calc-version">)
+calc-update.php       Selbst-Update auf dem Server (neue Releases von GitHub, geprüft per SHA-256)
 sw.js                 Service Worker: Offline-Vorrat mit Dateiliste und Prüfsumme
 manifest.webmanifest  App-Name, Symbole, Verknüpfungen
 app/js/               decimal.js (exakte Dezimalzahlen), engine.js (Ausdrücke), office.js (Tischrechner),

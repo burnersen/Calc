@@ -84,6 +84,21 @@
             if (manual && !reg.installing && !reg.waiting) C.ui.toast(t('Calc ist auf dem neuesten Stand ({v}).', { v: C.VERSION }));
         },
 
+        /** Vollbild über die Fullscreen API: Android, Computer, iPad. Das iPhone kann das für Seiten nicht. */
+        canFullscreen() {
+            const el = document.documentElement;
+            return !!(el.requestFullscreen || el.webkitRequestFullscreen) && !/iPhone|iPod/.test(navigator.userAgent);
+        },
+        isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); },
+        toggleFullscreen(on) {
+            const el = document.documentElement;
+            if (on == null) on = !app.isFullscreen();
+            try {
+                if (on) { const p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); }
+                else { const p = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (p && p.catch) p.catch(() => {}); }
+            } catch (e) { /* geht hier nicht */ }
+        },
+
         wakeLock: null,
         async wake() {
             try {
@@ -138,6 +153,7 @@
             { sep: true },
             app.mode === 'office' ? { label: t('Archiv'), icon: 'archive', on: () => app.views.office.archive() } : { label: t('Verlauf'), icon: 'history', on: () => app.views[app.mode].history() },
             { label: t('Hilfe und Tastenkürzel'), icon: 'help', on: () => C.settingsUI.help() },
+            app.canFullscreen() ? { label: app.isFullscreen() ? t('Vollbild beenden') : t('Vollbild'), icon: 'expand', on: () => app.toggleFullscreen() } : null,
             matchMedia('(display-mode: standalone)').matches || navigator.standalone ? null : { label: t('Als App installieren'), icon: 'install', on: () => app.install() },
         ]));
     }
@@ -173,30 +189,96 @@
         });
     }
 
+    /* ---------- Vollbild ----------
+       Installiert (Home-Bildschirm) läuft Calc randlos: die Seite reicht unter die Statusleiste und bis ganz unten,
+       Hintergrund und Gehäuse laufen durch, nur die Tasten halten Abstand zu Kamera-Aussparung und Home-Balken.
+       iOS meldet in installierten Web-Apps die Höhe manchmal um die Statusleiste zu kurz (WebKit-Bug 301994),
+       dann bliebe unten ein Streifen frei. Calc misst deshalb selbst nach und nimmt die volle Bildschirmhöhe,
+       aber nur, wenn das Fenster wirklich den ganzen Bildschirm füllt (nicht in Split View oder Stage Manager). */
+    function fullscreen() {
+        const standalone = () => matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+        const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const fit = () => {
+            const sa = standalone();
+            root.classList.toggle('standalone', sa);
+            let full = 0;
+            if (ios && sa && screen.width && screen.height) {
+                const land = matchMedia('(orientation: landscape)').matches;
+                const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height);
+                const fw = land ? b : a, fh = land ? a : b;
+                const ih = Math.max(innerHeight, document.documentElement.clientHeight);
+                if (Math.abs(innerWidth - fw) <= 2 && fh > ih && fh - ih <= 80) full = fh;
+            }
+            if (full) root.style.setProperty('--app-h', full + 'px'); else root.style.removeProperty('--app-h');
+            // fehlt dabei auch der Abstand oben (env() meldet 0), dient die fehlende Höhe als Abstand zur Statusleiste
+            if (full && !matchMedia('(orientation: landscape)').matches) root.style.setProperty('--safe-fix', Math.min(64, full - Math.max(innerHeight, document.documentElement.clientHeight)) + 'px');
+            else root.style.removeProperty('--safe-fix');
+            root.classList.toggle('fullh', !!full);
+        };
+        fit();
+        addEventListener('resize', fit);
+        addEventListener('orientationchange', () => setTimeout(fit, 250));
+        if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+        // Android und Co.: installierte App beim Tippen ins echte Vollbild, ohne Statusleiste und Navigationsleiste
+        const touch = matchMedia('(pointer: coarse)').matches;
+        document.addEventListener('pointerup', () => {
+            if (!C.settings.fullscreen || !touch || ios || !standalone() || !app.canFullscreen() || app.isFullscreen()) return;
+            if (document.querySelector('dialog[open] input:focus')) return;
+            app.toggleFullscreen(true);
+        }, true);
+    }
+
     /* ---------- Offline: Service Worker ---------- */
+    /* Updates kommen von selbst, wie bei LED Lauftext:
+       1. Der Server holt sich neue Releases von GitHub (calc-update.php, nur wenn PHP da ist).
+       2. Der Browser fragt bei jedem Start, beim Zurückkommen in die App und wenn das Netz wiederkommt nach sw.js.
+       3. Ist eine neue Version komplett geladen, übernimmt sie, und Calc lädt sich im nächsten ruhigen Moment neu:
+          kein Fenster offen und seit ein paar Sekunden nichts getippt, oder gleich, wenn die App im Hintergrund ist.
+          Alles, was man gerechnet hat, liegt im Speicher des Geräts und ist danach wieder da. */
     function serviceWorker() {
         if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
-        let reloading = false;
-        navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (reloading || !app.updateAccepted) return;
-            reloading = true;
-            location.reload();
-        });
-        navigator.serviceWorker.register('sw.js').then(reg => {
-            const offer = w => {
-                if (!navigator.serviceWorker.controller) return;     // erster Besuch: nichts anzubieten
-                C.ui.toast(t('Neue Version von Calc ist da.'), t('Jetzt laden'), () => { app.updateAccepted = true; w.postMessage({ type: 'skip' }); }, 12000);
-            };
-            if (reg.waiting) offer(reg.waiting);
-            reg.addEventListener('updatefound', () => {
-                const w = reg.installing;
-                if (!w) return;
-                w.addEventListener('statechange', () => { if (w.state === 'installed') offer(w); });
-            });
-            // ab und zu nachsehen, ob es etwas Neues gibt (nur mit Netz, sonst still)
-            setInterval(() => { if (navigator.onLine) reg.update().catch(() => {}); }, 60 * 60 * 1000);
+        let reloading = false, lastTouch = Date.now(), pending = false;
+        const hadController = !!navigator.serviceWorker.controller;
+        ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { lastTouch = Date.now(); }, true));
+        const reloadSoon = () => {
+            if (reloading) return;
+            if (document.visibilityState === 'hidden' || (!C.ui.anyOpen() && Date.now() - lastTouch > 4000)) {
+                reloading = true;
+                try { sessionStorage.setItem('calc_updated', '1'); } catch (e) { /* egal */ }
+                location.reload();
+                return;
+            }
+            pending = true;
+            setTimeout(reloadSoon, 2000);
+        };
+        navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) reloadSoon(); });
+        document.addEventListener('visibilitychange', () => { if (pending && document.visibilityState === 'hidden') reloadSoon(); });
+        try {
+            if (sessionStorage.getItem('calc_updated')) {
+                sessionStorage.removeItem('calc_updated');
+                setTimeout(() => C.ui.toast(t('Calc ist jetzt auf Version {v}.', { v: C.VERSION })), 600);
+            }
+        } catch (e) { /* egal */ }
+        const check = () => { if (navigator.onLine !== false) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); };
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+            reg.update().catch(() => {});
+            setInterval(check, 30 * 60 * 1000);
         }).catch(() => {});
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+        addEventListener('online', () => { serverUpdate(); check(); });
+        serverUpdate();
+        // nach dem Server-Update gleich noch einmal nachsehen, ob die neue Version schon da ist
+        setTimeout(check, 45000);
         if (matchMedia('(display-mode: standalone)').matches && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    }
+
+    /** Den Server bitten, bei GitHub nach einer neuen Version zu sehen. Ohne PHP oder ohne Netz passiert einfach nichts. */
+    let serverAsked = 0;
+    function serverUpdate() {
+        if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+        if (navigator.onLine === false || Date.now() - serverAsked < 10 * 60 * 1000) return;
+        serverAsked = Date.now();
+        fetch('calc-update.php', { cache: 'no-store', credentials: 'omit' }).catch(() => {});
     }
 
     /* ---------- Los ---------- */
@@ -218,6 +300,7 @@
         addEventListener('appinstalled', () => { app.installEvent = null; C.ui.toast(t('Calc ist installiert.')); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); });
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') app.wake(); });
         app.wake();
+        fullscreen();
         serviceWorker();
         root.classList.add('ready');
     }

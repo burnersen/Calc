@@ -53,6 +53,7 @@
             this.recall = null;    // aus dem Speicher geholt (MR), wird wie eine Eingabe benutzt
             this.lastOp = false;   // gerade ein Rechenzeichen gedrückt (normale Logik: tauschen statt rechnen)
             this.lastGT = false;
+            this.konst = null;     // normale Logik: Rechenart und Zahl fürs wiederholte „=“
             this.err = null;
             this.lines = [];
         }
@@ -149,6 +150,13 @@
             this.replay();
             return true;
         }
+        addTool(r) {
+            const lines = (r.lines || []).slice(0, 20).map(l => ({ label: String(l.label || '').slice(0, 80), v: Dec.from(l.v).toPlain(), mark: String(l.mark || '').slice(0, 3),
+                kind: l.kind, rate: l.rate ? String(l.rate) : null, pct: !!l.pct }));
+            this.entry = null;
+            this.push({ k: 'tool', title: String(r.title || '').slice(0, 80), lines, res: Dec.from(r.res).toPlain(), dp: r.dp == null ? null : +r.dp });
+            return true;
+        }
         addNoteLine(text) {
             text = String(text || '').trim().slice(0, 200);
             if (!text) return false;
@@ -211,15 +219,15 @@
         }
         calc(a, op, b) {
             switch (op) {
-                case '+': return this.rnd(a.add(b));
-                case '-': return this.rnd(a.sub(b));
-                case '*': return this.rnd(a.mul(b));
-                case '/': return this.rnd(a.div(b));
-                case 'D': if (a.isZero()) throw new CalcError('math'); return this.rnd(b.sub(a).div(a).mul(100));
+                case '+': return a.add(b);
+                case '-': return a.sub(b);
+                case '*': return a.mul(b);
+                case '/': if (b.isZero()) throw new CalcError('math'); return a.div(b);
+                case 'D': if (a.isZero()) throw new CalcError('math'); return b.sub(a).div(a).mul(100);
                 case 'MU': {
                     const f = Dec.ONE.sub(b.div(100));
                     if (f.sign() <= 0) throw new CalcError('math');
-                    return this.rnd(a.div(f));
+                    return a.div(f);
                 }
             }
             throw new CalcError('syntax');
@@ -227,7 +235,7 @@
         /** Offene Rechnung (×, ÷, Δ%, Aufschlag) mit v abschließen, druckt „v =“ und das Ergebnis */
         finish(ev, v, mark) {
             const p = this.pend;
-            const r = this.calc(p.a, p.op, v);
+            const r = this.rnd(this.calc(p.a, p.op, v));
             this.line(ev, v, mark || '=', 'in', { ed: ev.v != null });
             if (p.op === 'D') this.line(ev, r, '%', 'res', { label: 'Änderung' });
             else if (p.op === 'MU') {
@@ -242,6 +250,7 @@
             this._i = 0;
             if (ev.k === 'cfg') { this.cfg = cleanCfg(Object.assign({}, this.cfg, ev.c)); return; }
             if (ev.k === 'note') { this.line(ev, null, '', 'note', { text: ev.text }); return; }
+            if (ev.k === 'tool') { this.applyTool(ev); return; }
             const wasGT = this.lastGT;
             this.lastGT = false;
             try {
@@ -259,6 +268,21 @@
             }
         }
 
+        /** Ergebnis aus den Büro-Werkzeugen (MwSt, Skonto …): Überschrift, die Zeilen, das Ergebnis steht danach in der Anzeige.
+            Die Werte stehen fertig gerechnet im Ereignis, so druckt der Streifen auch später genau das, was damals herauskam. */
+        applyTool(ev) {
+            this.line(ev, null, '', 'note', { text: String(ev.title || '') });
+            for (const l of ev.lines || []) {
+                if (l.v == null) continue;
+                Dec.from(l.v);
+                this.line(ev, Dec.from(l.v), l.mark || '', l.kind === 'res' || l.kind === 'info' ? l.kind : 'in',
+                    { label: l.label || '', rate: l.rate || null, dp: l.pct ? null : (ev.dp == null ? this.dp() : ev.dp) });
+            }
+            this.disp = Dec.from(ev.res);
+            this.pend = null; this.recall = null; this.lastOp = false; this.konst = null;
+            if (this.cfg.logic === 'arith') this.cur = this.disp;
+        }
+
         /** Tischrechner-Logik */
         applyAdd(ev) {
             const k = ev.k;
@@ -268,9 +292,9 @@
                     let v = this.val(ev, true);
                     if (this.pend) { v = this.finish(ev, v); this.line(ev, v, SYM[k], 'in'); }
                     else this.line(ev, v, SYM[k], 'in', ed);
-                    this.acc = this.rnd(k === '+' ? this.acc.add(v) : this.acc.sub(v));
+                    this.acc = k === '+' ? this.acc.add(v) : this.acc.sub(v);   // exakt, gerundet wird nur, was gedruckt wird
                     this.items++;
-                    this.disp = this.acc;
+                    this.disp = this.rnd(this.acc);
                     this.recall = null;
                     return true;
                 }
@@ -279,7 +303,7 @@
                     this.line(ev, v, SYM[k], 'in', ed);
                     const a = this.pend ? this.calc(this.pend.a, this.pend.op, v) : v;
                     this.pend = { op: k, a };
-                    this.disp = a;
+                    this.disp = this.rnd(a);
                     this.recall = null;
                     return true;
                 }
@@ -300,6 +324,13 @@
                         this.line(ev, r, p.op === '/' ? '%' : '', 'res');
                         this.pend = null;
                         this.disp = r;
+                    } else if (ev.v != null && this.items > 0 && !this.acc.isZero()) {
+                        // 200 + 10 %: Prozentwert der laufenden Summe (Grundwert 200). Danach + für Aufschlag (220) oder − für Rabatt (180).
+                        const base = this.rnd(this.acc);
+                        const r = this.rnd(base.mul(v).div(100));
+                        this.line(ev, v, '%', 'in', ed);
+                        this.line(ev, r, '', 'res', { label: 'Prozentwert' });
+                        this.disp = r;
                     } else {
                         const r = this.rnd(v.div(100));
                         this.line(ev, v, '%', 'in', ed);
@@ -314,19 +345,20 @@
                         let v = this.val(ev, true);
                         if (this.pend) v = this.finish(ev, v);
                         else this.line(ev, v, '+', 'in', ed);
-                        this.acc = this.rnd(this.acc.add(v));
+                        this.acc = this.acc.add(v);
                         this.items++;
                         this.recall = null;
                     } else if (this.pend) {
                         this.pend = null;
                     }
+                    const sum = this.rnd(this.acc);
                     if (k === 'S') {
-                        this.line(ev, this.acc, '◇', 'sub', { items: this.items });
-                        this.disp = this.acc;
+                        this.line(ev, sum, '◇', 'sub', { items: this.items });
+                        this.disp = sum;
                     } else {
-                        this.line(ev, this.acc, '✱', 'tot', { items: this.items });
-                        this.gt = this.rnd(this.gt.add(this.acc));
-                        this.disp = this.acc;
+                        this.line(ev, sum, '✱', 'tot', { items: this.items });
+                        this.gt = this.gt.add(sum);
+                        this.disp = sum;
                         this.acc = Z;
                         this.items = 0;
                     }
@@ -371,9 +403,10 @@
                     }
                     const v = this.val(ev, k === '+' || k === '-');
                     this.line(ev, v, SYM[k], 'in', ed);
-                    this.cur = this.pend && this.cur != null ? this.calc(this.cur, this.pend, v) : v;
+                    this.cur = this.pend && this.cur != null ? this.calc(this.cur, this.pend, v) : v;   // Kette exakt
                     this.pend = k;
-                    this.disp = this.cur;
+                    this.disp = this.rnd(this.cur);
+                    this.konst = null;
                     this.recall = null;
                     this.lastOp = true;
                     this.gtAdded = false;
@@ -386,7 +419,8 @@
                     let r;
                     if (this.pend && this.cur != null) {
                         if (k === '=') {
-                            r = this.calc(this.cur, this.pend, v);
+                            r = this.rnd(this.calc(this.cur, this.pend, v));
+                            this.konst = { op: this.pend, v };
                             this.line(ev, v, '=', 'in', ed);
                             this.line(ev, r, '', 'res');
                         } else {
@@ -401,6 +435,16 @@
                         this.gtAdded = true;
                         this.cur = r;
                         this.pend = null;
+                        this.disp = r;
+                    } else if (k === '=' && !typed && this.konst) {
+                        // nochmal „=“: dieselbe Rechenart mit derselben Zahl, wie am Tischrechner (Konstante)
+                        const c = this.konst;
+                        r = this.rnd(this.calc(this.disp, c.op, c.v));
+                        this.line(ev, c.v, SYM[c.op] + '=', 'in');
+                        this.line(ev, r, '', 'res');
+                        this.gt = this.gt.add(r);
+                        this.gtAdded = true;
+                        this.cur = r;
                         this.disp = r;
                     } else if (k === 'pct') {
                         r = this.rnd(v.div(100));
@@ -420,13 +464,13 @@
                     const v = this.val(ev, false);
                     if (this.pend && this.cur != null && this.pend !== 'D' && this.pend !== 'MU') {
                         if (typed) {
-                            this.cur = this.calc(this.cur, this.pend, v);
+                            this.cur = this.rnd(this.calc(this.cur, this.pend, v));
                             this.line(ev, v, '=', 'in', ed);
                             this.gtAdded = false;
                         }
                         this.pend = null;
                     } else if (typed) { this.cur = v; this.gtAdded = false; }
-                    const t = this.cur == null ? this.disp : this.cur;
+                    const t = this.cur == null ? this.disp : this.rnd(this.cur);
                     if (k === 'S') {
                         this.line(ev, t, '◇', 'sub', { items: this.items });
                         this.disp = t;
@@ -509,7 +553,7 @@
                     let v = this.val(ev, false);
                     if (this.pend && this.pend.op && (ev.v != null)) v = this.finish(ev, v);
                     else if (this.cfg.logic === 'arith' && this.pend && this.cur != null && ev.v != null) {
-                        const r = this.calc(this.cur, this.pend, v);
+                        const r = this.rnd(this.calc(this.cur, this.pend, v));
                         this.line(ev, v, '=', 'in', ed);
                         this.line(ev, r, '', 'res');
                         v = r; this.cur = r; this.pend = null;

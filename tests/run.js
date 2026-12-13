@@ -13,7 +13,7 @@ const ROOT = path.resolve(__dirname, '..');
 const ctx = { console, self: {} };
 ctx.self = ctx;
 vm.createContext(ctx);
-for (const f of ['decimal.js', 'format.js', 'engine.js', 'office.js']) {
+for (const f of ['decimal.js', 'format.js', 'engine.js', 'office.js', 'tools.js']) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'app/js', f), 'utf8'), ctx, { filename: f });
 }
 const C = ctx.Calc;
@@ -239,6 +239,68 @@ const fx = (o, v) => C.Office.lineValue({ v: v.toPlain ? v.toPlain() : v, dp: o.
     const o = office(K('1 0 + 2 0 *'), { logic: 'arith' });
     o.press('+');
     eq(o.lines[o.lines.length - 1].mark, '+', 'normale Logik: Zeichen tauschen');
+}
+/* Buchhaltung: Summen und Ketten exakt, gerundet wird nur, was gedruckt wird (Fehler bis 1.0.1) */
+{
+    const tot = o => o.lines.filter(l => l.kind === 'tot').map(l => l.v).join(',');
+    eq(tot(office(K('dot 3 3 3 + dot 3 3 3 + dot 3 3 4 + T'), { logic: 'add', dec: '2' })), '1', '0,333 + 0,333 + 0,334 = 1,00');
+    eq(tot(office(K('dot 0 0 5 + dot 0 0 5 + T'), { logic: 'add', dec: '2' })), '0.01', '0,005 + 0,005 = 0,01');
+    eq(office(K('1 0 / 3 * 3 ='), { logic: 'arith', dec: '2' }).disp, '10', '10 ÷ 3 × 3 = 10,00');
+    eq(office(K('1 / 3 * 3 ='), { logic: 'arith', dec: 'F' }).disp, '1', '1 ÷ 3 × 3 = 1 (Stellen F)');
+    eq(office(K('1 0 / 3 * 3 ='), { logic: 'add', dec: '2' }).disp, '10', 'Tischrechner: 10 ÷ 3 × 3 = 10,00');
+    eq(tot(office(K('1 / 3 = + 1 / 3 = + 1 / 3 = + T'), { logic: 'add', dec: '2' })), '0.99', 'gedruckte Ergebnisse zählen wie gedruckt');
+    eq(office(K('5 + 3 = = ='), { logic: 'arith' }).disp, '14', 'Konstante: nochmal = wiederholt + 3');
+    eq(office(K('2 * 3 = ='), { logic: 'arith' }).disp, '18', 'Konstante: nochmal = wiederholt × 3');
+    eq(office(K('2 0 0 + 1 0 pct'), { logic: 'add' }).disp, '20', 'Tischrechner: 10 % der Summe');
+    eq(tot(office(K('2 0 0 + 1 0 pct + T'), { logic: 'add' })), '220', 'Tischrechner: Summe + 10 %');
+    eq(office(K('5 0 / 0 pct'), { logic: 'arith' }).err, 'math', '÷ 0 mit %');
+    eq(office(K('1 0 0 taxm'), { tax: '19' }).disp, '84.03', 'Brutto 100 → netto 84,03');
+    const m = office(K('1 0 0 taxm'), { tax: '19' });
+    eq(m.lines.map(l => l.v).join(','), '100,15.97,84.03', 'netto + Steuer = brutto auf den Cent');
+    eq(office(K('2 dot 3 4 1 pm + T'), { logic: 'add', round: 'up' }).disp, '-2.35', 'Aufrunden negativ (weg von null)');
+    eq(office(K('2 dot 3 4 9 pm + T'), { logic: 'add', round: 'down' }).disp, '-2.34', 'Abschneiden negativ');
+}
+
+/* ---------- Büro-Werkzeuge ---------- */
+{
+    const T = C.tools, r2 = d => d.round(2, 'half');
+    const j = o => Object.keys(o).filter(k => o[k] && o[k].toPlain).map(k => k + '=' + o[k].toPlain()).join(' ');
+    eq(j(T.vat('net', '1000', '19', r2)), 'net=1000 tax=190 gross=1190', 'MwSt aus netto');
+    eq(j(T.vat('gross', '100', '19', r2)), 'net=84.03 tax=15.97 gross=100', 'MwSt aus brutto');
+    eq(j(T.vat('gross', '200', '10', r2)), 'net=181.82 tax=18.18 gross=200', '10 % enthalten');
+    eq(j(T.vat('tax', '19', '19', r2)), 'net=100 tax=19 gross=119', 'MwSt aus Steuer');
+    eq(j(T.vat('gross', '1.07', '7', r2)), 'net=1 tax=0.07 gross=1.07', '7 % Cent');
+    const m = T.mixed([{ net: '840.34', rate: '19' }, { net: '186.92', rate: '7' }], r2);
+    eq(m.tax.toPlain() + ' ' + m.gross.toPlain(), '172.74 1200', 'gemischte Rechnung');
+    const m2 = T.mixed([{ net: '0.10', rate: '19' }, { net: '0.10', rate: '19' }, { net: '0.10', rate: '19' }], r2);
+    eq(m2.tax.toPlain(), '0.06', 'Steuer auf die Summe je Satz (0,30 × 19 %)');
+    eq(T.rule3('3', '135', '8', false, r2), '360', 'Dreisatz gerade');
+    eq(T.rule3('4', '6', '3', true, r2), '8', 'Dreisatz umgekehrt');
+    eq(T.rule3('3', '10', '1', false, r2), '3.33', 'Dreisatz gerundet');
+    const s = T.discountCash('2380', '2', r2, { days: '10', net: '30', rate: '19' });
+    eq(j(s), 'amount=2380 cut=47.6 pay=2332.4 payNet=1960 payTax=372.4 cutTax=7.6 yearly=36.73', 'Skonto');
+    const d = T.discount('100', ['10', '3', null], r2);
+    eq(d.final.toPlain() + ' ' + d.eff.toPlain(), '87.3 12.7', 'Rabatt 10 % + 3 %');
+    eq(j(T.margin('80', 'markup', '25', r2)), 'cost=80 sale=100 profit=20 markup=25 margin=20', 'Kalkulation Aufschlag');
+    eq(T.margin('80', 'margin', '20', r2).sale, '100', 'Kalkulation Marge');
+    eq(T.margin('80', 'sale', '120', r2).markup, '50', 'Kalkulation aus Verkaufspreis');
+    eq(T.days('2026-01-31', '2026-03-31', '30'), 60, '30/360: 31.1. bis 31.3.');
+    eq(T.days('2026-02-28', '2026-03-31', '30'), 30, '30/360: Ende Februar');
+    eq(T.days('2026-01-01', '2027-01-01', 'act'), 365, 'taggenau ein Jahr');
+    eq(T.interest('10000', '5', '90', '360', r2).interest, '125', 'Zinsen 90 Tage');
+    eq(T.pctOf('19', '250', r2), '47.5', '19 % von 250');
+    eq(T.share('47', '380'), '12.3684', 'Anteil 47 von 380');
+    eq(T.fx('100', '1.08', true, r2), '108', 'Währung hin');
+    eq(T.fx('108', '1.08', false, r2), '100', 'Währung zurück');
+    let err = '';
+    try { T.rule3('0', '1', '1', false, r2); } catch (e) { err = e.code; }
+    eq(err, 'math', 'Dreisatz durch null');
+    const o = office(K('1 0 0 +'), { logic: 'add' });
+    o.addTool({ title: 'MwSt 19 %', lines: [{ label: 'Netto', v: '1000', kind: 'in' }, { label: 'MwSt', v: '190', mark: '+', kind: 'in', rate: '19' }, { label: 'Brutto', v: '1190', kind: 'res' }], res: '1190', dp: 2 });
+    o.press('+'); o.press('T');
+    eq(o.lines.filter(l => l.kind === 'tot')[0].v, '1290', 'Werkzeug-Ergebnis auf den Streifen und weiterrechnen');
+    o.replay();
+    eq(o.lines.filter(l => l.kind === 'tot')[0].v, '1290', 'Werkzeug-Zeilen überstehen Neuberechnung');
 }
 
 /* ---------- Übersetzungen: jeder Text im Code hat eine englische Fassung ---------- */

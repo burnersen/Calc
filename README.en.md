@@ -8,7 +8,7 @@
 
 **[⬇️ Download the latest release](../../releases/latest)** · **[☕ Buy me a coffee](https://ko-fi.com/burnersen)**
 
-A calculator with three modes: **Basic** for quick everyday sums, **Scientific** like the school calculator you remember, and **Office**, a desk calculator with a running paper tape. Seven themes, your own colors, German and English.
+A calculator with three modes: **Basic** for quick everyday sums, **Scientific** like the school calculator you remember, and **Office**, a desk calculator with a running paper tape and bookkeeping tools (VAT, rule of three, cash discount, interest …). Thirteen themes, your own colors, German and English. Runs in the browser and as an app on phones, tablets and computers, edge to edge in full screen, and keeps itself up to date.
 
 Calc is an installable web app (PWA). Open it once and everything is stored on the device, after that Calc runs **completely without internet**, for good. There is no server, no account, no database. Everything you save stays in your browser. Plain JavaScript and CSS, no frameworks, no dependencies, no build step, nothing is loaded from third-party servers.
 
@@ -35,7 +35,7 @@ Upload `calc-install.php`, open it in the browser, done. Or unpack the ZIP and u
 
 <p align="center"><img src="docs/en/computer.png" alt="Office mode on a computer: paper tape on the left, desk calculator on the right" width="820"></p>
 
-<sub>Screenshots of version 1.0.1. The calculations are made up.</sub>
+<sub>Screenshots of version 1.1.0. The calculations are made up.</sub>
 
 ## The three modes
 
@@ -67,10 +67,12 @@ Modelled on classic school calculators: calculation with cursor on top, result b
 - **The tape:** negatives in red, rules under subtotals and totals. Tap a line to add a note, **correct the value (everything after it is recalculated)**, bring it into the display, copy or delete it. Note lines, a name for the tape, unlimited undo.
 - **Copy, share, save, print:** as aligned text, as a spreadsheet (CSV) or on paper. **New tape** moves the old one to the **archive**.
 - Portrait phones show the tape on top (drag to resize), landscape, tablets and computers next to the keys.
+- **Calculates the way bookkeeping needs it:** exact inside, only what is printed is rounded, and every printed number is exactly the one used from there on. 0.333 + 0.333 + 0.334 gives 1.00, 10 ÷ 3 × 3 gives 10.00. Tax is rounded to the cent per calculation, net + tax is always exactly gross. Pressing “=” again repeats the last calculation.
+- **Office tools** (calculator icon on the tape, <kbd>W</kbd> on a computer): **VAT** from net, gross or tax, **mixed invoice** with 19 % and 7 %, **rule of three** (direct and inverse), **cash discount** with due dates and the equivalent yearly rate, **stacked discounts**, **pricing** (markup, margin, selling price), **interest** (30/360 or actual days), **percent** and **currency**. The result goes onto the tape with labels, or into the display.
 
 ## Look and feel
 
-- **Seven themes** that differ in shape, shadow and type, not just color: **Clear**, **Night**, **Aurora**, **School calculator** (greenish LCD with 7-segment digits and faint unlit segments, solar cell, golden second functions; an original design, not a copy of any particular model), **Retro** (glowing digits behind black glass), **Paper** and **Contrast**. **Like the device** follows light and dark mode.
+- **Thirteen themes** that differ in shape, shadow and type, not just color: **Clear**, **Night**, **Aurora**, **School calculator** (greenish LCD with 7-segment digits and faint unlit segments, solar cell, golden second functions; an original design, not a copy of any particular model), **Retro** (glowing digits behind black glass), **Paper**, **Contrast** and since 1.1.0 **Sage**, **Sand**, **Lavender**, **Ocean**, **Graphite** (true black) and **Mocha**. **Like the device** follows light and dark mode.
 - Every key label has at least 4.5:1 contrast, the display 7:1, checked by an automated test.
 - **Color mixer:** recolor accent, background, case, display, every key group, second-function labels and the tape, live on the real calculator, with a contrast badge per row, automatic text colors, “Fix contrast” and “Match the accent color”. Save as many own themes as you like, export and import them as files.
 - Keys react on touch with visible feedback, optional vibration and click. **No keyboard pops up unexpectedly:** there is no input field you did not open yourself.
@@ -80,7 +82,8 @@ Modelled on classic school calculators: calculation with cursor on top, result b
 
 - **Loading once is enough.** On the first visit Calc stores every file on the device. After that it starts in airplane mode, for good.
 - **Install** via “Add to Home Screen” (iPhone, iPad), “Install app” (Android) or the install icon in the address bar (Chrome, Edge) or “Add to Dock” (Safari on Mac). The settings contain instructions for your device.
-- **Updates arrive by themselves** when online, Calc asks before reloading so no calculation gets lost.
+- **Edge to edge like a real app:** installed, Calc fills the whole screen, the background runs under the status bar and down to the bottom. In landscape iPhone and iPad hide the status bar completely. On Android Calc goes into true full screen on the first tap (switchable), on computers there is “Full screen” in the menu. Adapts to every screen from a small phone to a 4K monitor.
+- **Updates arrive by themselves:** on start, when you come back to the app and when the network returns, Calc looks for a new version, loads it completely in the background and switches over at the next quiet moment, without asking. Your calculations are still there. Without a network Calc simply starts from its local copy.
 - **Your data stays on the device.** Use **Backup** in the settings to move to another device.
 
 ## Installation
@@ -91,7 +94,9 @@ Calc only needs web space with **HTTPS**. No PHP, no database.
 - **By hand:** unpack `calc-<version>.zip` and upload the contents of the `calc/` folder.
 - **Try locally:** `php -S localhost:8000` or `python3 -m http.server` in the folder, then open `http://localhost:8000`.
 
-To update, upload the new installer or ZIP. Users get the new version the next time they open Calc, their data stays on their devices.
+**Self update (from 1.1.0, with PHP):** the installer adds `calc-update.php`. Calc calls it quietly on start, and at most every 10 minutes it asks GitHub for the latest release, verifies it against `SHA256SUMS` and every single file, and swaps everything at once. Never an older version, on any error nothing changes. `calc-update.php?status` shows the last result, an empty file `.calc-noupdate` turns it off.
+
+To update by hand, upload the new installer or ZIP. Users get the new version the next time they open Calc, their data stays on their devices.
 
 Build it yourself: `php tools/build-release.php`, see [BUILD.md](BUILD.md).
 
