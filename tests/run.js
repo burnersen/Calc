@@ -13,7 +13,7 @@ const ROOT = path.resolve(__dirname, '..');
 const ctx = { console, self: {} };
 ctx.self = ctx;
 vm.createContext(ctx);
-for (const f of ['decimal.js', 'format.js', 'engine.js', 'office.js', 'tools.js', 'extras.js']) {
+for (const f of ['decimal.js', 'format.js', 'engine.js', 'office.js', 'tools.js', 'extras.js', 'fx.js']) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'app/js', f), 'utf8'), ctx, { filename: f });
 }
 const C = ctx.Calc;
@@ -496,5 +496,50 @@ const fx = (o, v) => C.Office.lineValue({ v: v.toPlain ? v.toPlain() : v, dp: o.
     eq(bad, true, 'Graph: Unsinn wird gemeldet');
 })();
 
-console.log((fail ? '\n' : '') + pass + ' Tests bestanden' + (fail ? ', ' + fail + ' fehlgeschlagen' : '') + '.');
-process.exit(fail ? 1 : 0);
+/* ---------- Wechselkurse (EZB über Frankfurter), Netz und Speicher nachgebaut ---------- */
+async function fxTests() {
+    const F = C.fx, mem = {};
+    C.store = { get: (k, d) => (k in mem ? JSON.parse(mem[k]) : d), set: (k, v) => { mem[k] = JSON.stringify(v); } };
+    let calls = [], answer = () => ({ date: '2026-12-11', base: 'EUR', rates: { USD: 1.0812, GBP: 0.8435, CHF: 0.9391, JPY: 162.5, PLN: 4.27, HUF: 391.2, XXX: 'kaputt', usd: 2 } });
+    F.fetch = async (url) => { calls.push(url); const a = answer(url); if (!a) throw new Error('offline'); return { ok: a !== 'err', json: async () => a }; };
+    const at = s => new Date(s).getTime();
+    F.clock = () => at('2026-12-12T10:00:00');
+    eq(new Date(F.dueSince(at('2026-12-12T10:00:00'))).getHours() + ':' + new Date(F.dueSince(at('2026-12-12T10:00:00'))).getDate(), '16:11', 'Kurse: vor 16:30 gilt gestern 16:30');
+    eq(new Date(F.dueSince(at('2026-12-12T17:00:00'))).getDate(), 12, 'Kurse: nach 16:30 gilt heute');
+    eq(F.stale(), true, 'Kurse: ohne Daten fällig');
+    let r = await F.refresh();
+    eq(r.ok + ' ' + r.changed + ' ' + calls.length, 'true true 1', 'Kurse: erstes Holen');
+    eq(calls[0], 'https://api.frankfurter.dev/v1/latest', 'Kurse: Frankfurter wie im Suchmaschinen-Modul');
+    eq(F.codes().join(' '), 'EUR USD GBP CHF JPY PLN HUF', 'Kurse: Reihenfolge, Unsinn aussortiert');
+    eq(F.convert('100', 'EUR', 'USD').toPlain(), '108.12', 'Kurse: 100 € in Dollar');
+    eq(F.convert('108.12', 'USD', 'EUR').toPlain(), '100', 'Kurse: zurück exakt');
+    eq(F.convert('50', 'USD', 'GBP').roundSig(10).toPlain(), '39.00758417', 'Kurse: Dollar in Pfund über den Euro');
+    eq(F.convert('5', 'EUR', 'ABC'), null, 'Kurse: unbekannte Währung');
+    eq(F.rate('EUR', 'CHF').toPlain(), '0.9391', 'Kurse: 1 € = x CHF');
+    F.clock = () => at('2026-12-12T15:00:00');
+    r = await F.refresh();
+    eq(r.changed + ' ' + calls.length, 'false 1', 'Kurse: vor 16:30 nicht noch einmal holen');
+    r = await F.refresh(true);
+    eq(r.error + ' ' + calls.length, 'undefined 2', 'Kurse: von Hand neu laden geht');
+    F.clock = () => at('2026-12-12T15:00:30');
+    r = await F.refresh(true);
+    eq(r.error + ' ' + calls.length, 'wait 2', 'Kurse: von Hand höchstens einmal pro Minute');
+    F.clock = () => at('2026-12-12T17:00:00');
+    answer = () => null;
+    r = await F.refresh();
+    eq(r.ok + ' ' + r.error + ' ' + calls.length + ' ' + F.data().date, 'false net 4 2026-12-11', 'Kurse: ohne Netz beide Server probiert, alte Kurse bleiben');
+    F.clock = () => at('2026-12-12T17:02:00');
+    r = await F.refresh();
+    eq(r.error + ' ' + calls.length, 'wait 4', 'Kurse: nach einem Fehler nicht ständig neu versuchen');
+    F.clock = () => at('2026-12-12T17:10:00');
+    answer = url => (url.includes('.dev') ? 'err' : { date: '2026-12-12', rates: { USD: 1.09, GBP: 0.85, CHF: 0.94, JPY: 163, PLN: 4.3 } });
+    r = await F.refresh();
+    eq(r.ok + ' ' + r.changed + ' ' + F.data().date + ' ' + F.rate('EUR', 'USD').toPlain(), 'true true 2026-12-12 1.09', 'Kurse: Ersatzserver springt ein');
+    eq(F.clean({ date: 'gestern', rates: {} }), null, 'Kurse: kaputte Antwort wird abgelehnt');
+    F.fetch = null; F.clock = null; delete C.store;
+}
+
+fxTests().catch(e => { fail++; console.log('FEHLER  Kurse: ' + e.stack); }).then(() => {
+    console.log((fail ? '\n' : '') + pass + ' Tests bestanden' + (fail ? ', ' + fail + ' fehlgeschlagen' : '') + '.');
+    process.exit(fail ? 1 : 0);
+});

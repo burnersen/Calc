@@ -58,6 +58,49 @@
     }
     const isDark = hex => { const c = hexRgb(hex); return c ? lum(c) < 0.2 : false; };
 
+    /* ---------- HSL und plastische Verläufe ---------- */
+    function hexHsl(hex) {
+        const c = hexRgb(hex);
+        if (!c) return [0, 0, 50];
+        const [r, g, b] = c.map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+        let hh = 0, ss = 0;
+        if (mx !== mn) {
+            const d = mx - mn;
+            ss = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+            hh = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+            hh *= 60;
+        }
+        return [Math.round(hh), Math.round(ss * 100), Math.round(l * 100)];
+    }
+    function hslHex(a) {
+        const hh = ((a[0] % 360) + 360) % 360, ss = Math.max(0, Math.min(100, a[1])) / 100, l = Math.max(0, Math.min(100, a[2])) / 100;
+        const k = n => (n + hh / 30) % 12, q = ss * Math.min(l, 1 - l);
+        const f = n => l - q * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+        return rgbHex([f(0), f(8), f(4)].map(v => v * 255));
+    }
+    /** Verlauf im eigenen Farbton wie bei Kaufen: oben etwas heller und im Farbkreis ein Stück nach links, unten dunkler und nach rechts.
+        So weit, dass die Schrift auf beiden Enden so gut lesbar bleibt wie auf der Farbe selbst (mindestens bis 4,5:1). */
+    function gradient(bg, fg) {
+        const [hh, ss, l] = hexHsl(bg), dh = ss < 12 ? 0 : 10;
+        const need = hexRgb(fg) ? Math.min(ratio(bg, fg), 4.5) - 0.25 : 0;
+        for (let d = 8; d >= 2; d--) {
+            const g1 = hslHex([hh - dh, ss, Math.min(97, l + d)]), g2 = hslHex([hh + dh, ss, Math.max(3, l - d)]);
+            if (!hexRgb(fg) || (ratio(g1, fg) >= need && ratio(g2, fg) >= need)) return 'linear-gradient(180deg, ' + g1 + ', ' + g2 + ')';
+        }
+        return null;
+    }
+    /** Flächen mit Verlauf: [Gruppe, Schrift-Variable, von sich aus an] */
+    const GRAD = [['num', '--num-fg', true], ['op', '--op-fg', true], ['fn', '--fn-fg', true], ['eq', '--eq-fg', true], ['del', '--del-fg', true], ['mod', '--mod-fg', true], ['disp', '--disp-fg', false]];
+    /** Ist der Verlauf für diese Fläche an? Eigene Wahl im Design (--x-grad 1/0), sonst Design-Vorgabe, alles nur mit dem Hauptschalter. */
+    function gradOn(g, vars, s, cs) {
+        if ((s || C.settings || {}).keyGrad === false) return false;
+        const f = (vars || {})['--' + g + '-grad'];
+        if (f === '1') return true;
+        if (f === '0') return false;
+        const d = GRAD.find(x => x[0] === g);
+        return !!(d && d[2]) && (cs || getComputedStyle(document.documentElement)).getPropertyValue('--auto-grad').trim() !== '0';
+    }
+
     /** Variable des aktuellen Designs als Hex (aus dem berechneten Stil) */
     function readVar(name, el) {
         const v = getComputedStyle(el || document.documentElement).getPropertyValue(name).trim();
@@ -102,6 +145,67 @@
         return { base: id, vars: {}, id };
     }
 
+    /* ---------- eigenes Hintergrundbild ---------- */
+    const veilOf = s => Math.max(0, Math.min(85, s.bgVeil == null ? 30 : +s.bgVeil || 0));
+    /** Bild als Gehäuse: oben ein Schleier in der Gehäusefarbe des Designs, damit Anzeige und Knöpfe darauf gut lesbar bleiben */
+    function bgCss(img, veil) {
+        const v = 'color-mix(in srgb, var(--body-solid) ' + veil + '%, transparent)';
+        return 'linear-gradient(' + v + ', ' + v + '), url("' + img + '") center / cover no-repeat var(--body-solid)';
+    }
+    function bgPaint(s) {
+        if (s.bgImg === false) return null;
+        const img = C.store.get('bgimg', null);
+        return typeof img === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(img) ? bgCss(img, veilOf(s)) : null;
+    }
+    /** Bild vom Gerät holen, auf Bildschirmgröße verkleinern und als JPEG merken (iPhone-Fotos kommen als JPEG an) */
+    async function loadBg(file) {
+        const url = URL.createObjectURL(file);
+        try {
+            const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+            const want = Math.min(2000, Math.round(Math.max(screen.width, screen.height) * Math.min(2, devicePixelRatio || 1)));
+            for (const [max, q] of [[want, .82], [1400, .75], [1000, .7]]) {
+                const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+                const cv = document.createElement('canvas');
+                cv.width = Math.max(1, Math.round(img.naturalWidth * k)); cv.height = Math.max(1, Math.round(img.naturalHeight * k));
+                cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+                const data = cv.toDataURL('image/jpeg', q);
+                if (C.store.set('bgimg', data)) return true;
+            }
+            return false;
+        } catch (e) { return false; } finally { URL.revokeObjectURL(url); }
+    }
+    function bgSection(onChange) {
+        const box = h('div', { class: 'bgsec' });
+        const file = h('input', { type: 'file', accept: 'image/*', hidden: true });
+        file.addEventListener('change', async () => {
+            const f = file.files && file.files[0];
+            file.value = '';
+            if (!f) return;
+            if (await loadBg(f)) { C.app.set({ bgImg: true }); fill(); onChange && onChange(); }
+            else C.ui.toast(t('Das Bild konnte nicht geladen werden.'));
+        });
+        const fill = () => {
+            const has = !!bgPaint(Object.assign({}, C.settings, { bgImg: true }));
+            const veil = h('input', { type: 'range', min: 0, max: 85, step: 1, value: veilOf(C.settings), 'aria-label': t('Schleier') });
+            veil.addEventListener('input', () => { C.settings.bgVeil = +veil.value; apply(C.settings); });
+            veil.addEventListener('change', () => C.app.set({ bgVeil: +veil.value }, true));
+            peekOnDrag(veil);
+            const on = h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-checked': String(C.settings.bgImg !== false), 'aria-label': t('Bild zeigen') });
+            on.addEventListener('click', () => { C.app.set({ bgImg: C.settings.bgImg === false }); on.setAttribute('aria-checked', String(C.settings.bgImg !== false)); });
+            box.replaceChildren(
+                h('h3', null, t('Eigenes Hintergrundbild')),
+                h('p', null, t('Ein Foto als Gehäuse hinter Anzeige und Tasten. Die Tasten behalten die Farben des Designs.')),
+                has ? h('div', { class: 'row' }, h('span', null, t('Bild zeigen')), on) : null,
+                has ? h('label', { class: 'sl veil' }, h('span', null, t('Schleier'), h('small', null, t('macht das Bild ruhiger, damit alles gut lesbar bleibt'))), veil) : null,
+                h('div', { class: 'row btns' },
+                    h('button', { type: 'button', class: 'btn', on: { click: () => file.click() } }, C.ui.icon('upload'), has ? t('Anderes Bild') : t('Bild wählen')),
+                    has ? h('button', { type: 'button', class: 'btn dan', on: { click: () => { C.store.del('bgimg'); C.app.set({ bgImg: true }); fill(); onChange && onChange(); } } }, C.ui.icon('trash'), t('Bild entfernen')) : null),
+                file);
+        };
+        fill();
+        return box;
+    }
+
     function apply(s, draft) {
         const r = draft || resolve(s);
         const root = document.documentElement;
@@ -110,14 +214,27 @@
         const vars = expand(r.vars || {});
         applied = Object.keys(vars);
         for (const k of applied) root.style.setProperty(k, vars[k]);
-        const cs = getComputedStyle(root);
+        let cs = getComputedStyle(root);
+        // plastische Tasten: flache Farben bekommen einen Verlauf, abgeschaltete Flächen werden flach (auch eigene Verläufe des Designs)
+        const paints = {};
+        for (const [g, fgk] of GRAD) {
+            const bg = readVar('--' + g + '-bg', root), paint = cs.getPropertyValue('--' + g + '-paint').trim();
+            if (!hexRgb(bg)) continue;
+            if (!gradOn(g, r.vars, s, cs)) { if (!hexRgb(paint) || readVar('--' + g + '-paint', root) !== bg) paints['--' + g + '-paint'] = bg; }
+            else if (hexRgb(paint)) { const gr = gradient(bg, readVar(fgk, root)); if (gr) paints['--' + g + '-paint'] = gr; }
+        }
+        for (const k in paints) { root.style.setProperty(k, paints[k]); vars[k] = paints[k]; if (!applied.includes(k)) applied.push(k); }
+        // eigenes Hintergrundbild als Gehäuse (die Tasten bleiben wie im Design)
+        const bg = !draft || draft.bgPreview !== false ? bgPaint(s) : null;
+        if (bg) { root.style.setProperty('--body-paint', bg); if (!applied.includes('--body-paint')) applied.push('--body-paint'); }
+        cs = getComputedStyle(root);
         if (cs.getPropertyValue('--lcd').trim() === '1') root.dataset.lcd = ''; else delete root.dataset.lcd;
         const big = innerWidth >= 600 && innerHeight >= 640;
         const tc = (big ? cs.getPropertyValue('--bg') : cs.getPropertyValue('--body-solid')).trim() || '#ffffff';
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.content = tc;
         // für boot.js: beim nächsten Start sofort richtig, ohne Aufblitzen
-        if (!draft) C.store.set('paint', { theme: r.base, vars, tc, motion: s.motion });
+        if (!draft) C.store.set('paint', { theme: r.base, vars, tc, motion: s.motion, bgVeil: bg ? veilOf(s) : null });
         root.dataset.motion = s.motion === 'off' ? 'off' : 'auto';
     }
 
@@ -172,7 +289,8 @@
                 grid,
                 h('h3', null, t('Wie das Gerät')),
                 h('p', null, t('Folgt der Einstellung „Hell“ oder „Dunkel“ deines Geräts.')),
-                favBox),
+                favBox,
+                bgSection()),
             foot: [
                 h('button', { type: 'button', class: 'btn pri', on: { click: () => mixer() } }, C.ui.icon('palette'), t('Farben anpassen')),
                 h('button', { type: 'button', class: 'btn', on: { click: importTheme } }, C.ui.icon('upload'), t('Design laden')),
@@ -217,49 +335,152 @@
         ["'DSEG7', monospace", '7-Segment'], ["'DSEG7M', monospace", '7-Segment modern'],
     ];
 
+    /** Beim Ziehen an einem Regler den Rechner zeigen (wie bei Kaufen): das Fenster wird unsichtbar, nur der Regler bleibt als Leiste stehen.
+        Erst abwarten, wohin der Finger geht: senkrecht ist Rollen und bleibt Rollen, erst waagerecht am Regler schieben macht durchsichtig. */
+    function peekOnDrag(input) {
+        let active = false, pend = null;
+        const root = document.documentElement;
+        const ends = [[window, 'pointerup'], [window, 'touchend'], [window, 'touchcancel'], [input, 'change'], [input, 'blur']];
+        const end = () => {
+            if (!active) return;
+            active = false;
+            const sl = input.closest('.sl');
+            if (sl) sl.classList.remove('peeking');
+            root.classList.remove('peeking');
+            for (const [x, ev] of ends) x.removeEventListener(ev, end);
+        };
+        const pt = e => (e.touches ? e.touches[0] : e);
+        const watch = [[window, 'pointermove', e => move(e)], [window, 'touchmove', e => move(e)], [window, 'pointerup', () => stop()], [window, 'pointercancel', () => stop()], [window, 'touchend', () => stop()], [window, 'touchcancel', () => stop()]];
+        const stop = () => { if (!pend) return; pend = null; for (const [x, ev, fn] of watch) x.removeEventListener(ev, fn); };
+        const move = e => {
+            if (!pend || !pt(e)) return;
+            const dx = Math.abs(pt(e).clientX - pend.x), dy = Math.abs(pt(e).clientY - pend.y);
+            if (dx < 8 && dy < 8) return;
+            stop();
+            if (dx > dy) begin();
+        };
+        const begin = () => {
+            active = true;
+            const sl = input.closest('.sl');
+            if (sl) sl.classList.add('peeking');
+            root.classList.add('peeking');
+            for (const [x, ev] of ends) x.addEventListener(ev, end);
+        };
+        const start = e => {
+            if (active || pend || C.settings.peek === false || e.button > 0 || !pt(e)) return;
+            pend = { x: pt(e).clientX, y: pt(e).clientY };
+            for (const [x, ev, fn] of watch) x.addEventListener(ev, fn, ev === 'touchmove' ? { passive: true } : undefined);
+        };
+        input.addEventListener('pointerdown', start);
+        input.addEventListener('touchstart', start, { passive: true });
+    }
+    function peekRow() {
+        const b = h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-checked': String(C.settings.peek !== false), 'aria-label': t('Beim Ziehen den Rechner zeigen') });
+        b.addEventListener('click', () => { C.app.set({ peek: C.settings.peek === false }, true); b.setAttribute('aria-checked', String(C.settings.peek !== false)); });
+        return h('div', { class: 'row' }, h('span', null, t('Beim Ziehen den Rechner zeigen'), h('small', null, t('das Fenster verschwindet, solange du am Regler schiebst'))), b);
+    }
+
     function mixer() {
         document.querySelectorAll('dialog.sheet').forEach(d => d.close());
         const s = C.settings;
         const cur = resolve(s);
         const editing = String(cur.id).startsWith('c-') ? customs().find(x => x.id === cur.id) : null;
         const draft = { base: cur.base, vars: Object.assign({}, cur.vars) };
-        const live = () => { apply(s, draft); refreshRows(); C.app && C.app.refresh(); };
+        const live = () => { apply(s, draft); refreshRows(); editor(); C.app && C.app.refresh(); };
         const value = k => draft.vars[k] || readVar(k);
 
+        // Oben die Flächen zum Antippen, darunter der Regler-Bereich für die gewählte Fläche (wie bei Kaufen).
+        let sel = '--acc', layer = 'bg', autoText = true, hsl = null;
+        const field = () => FIELDS.find(f => f[0] === sel);
+        const target = () => (layer === 'fg' && field()[3] ? field()[3] : sel);
+        const groupOf = k => (GRAD.find(g => '--' + g[0] + '-bg' === k) || [])[0];
         const rows = h('div', { class: 'mix' });
+        const ed = h('div', { class: 'mix-ed' });
+        const refs = {};
+        const paintRow = k => {
+            const x = refs[k];
+            if (!x) return;
+            const fg = x.fg, bg = value(k), g = groupOf(k);
+            x.sw.style.background = g && gradOn(g, draft.vars) ? (gradient(bg, value(fg)) || bg) : bg;
+            x.sw.style.color = fg ? value(fg) : 'transparent';
+            if (fg) { const r = ratio(value(fg), bg); x.cr.className = 'cr ' + (r >= 4.5 ? 'ok' : 'bad'); x.cr.textContent = r.toFixed(1).replace('.', C.numfmt().dec) + ' : 1'; }
+        };
+        const updateRows = () => { for (const k in refs) paintRow(k); };
+        // Liste neu aufbauen nur beim Wechsel der Fläche; beim Schieben werden nur Farben und Kontrast nachgezogen (der Regler bleibt liegen)
         const refreshRows = () => {
             rows.replaceChildren();
             for (const [k, name, sub, fg] of FIELDS) {
-                const bg = value(k);
-                if (!hexRgb(bg)) continue;
-                const inp = h('input', { type: 'color', 'aria-label': t(name), value: bg });
-                inp.addEventListener('input', () => {
-                    draft.vars[k] = inp.value;
-                    if (fg && autoText) draft.vars[fg] = bestText(inp.value, value(fg));
-                    if (k === '--acc') draft.vars['--acc-fg'] = bestText(inp.value);
-                    apply(s, draft); C.app && C.app.refresh();
-                    badge.replaceWith(badge = contrast());
-                });
-                inp.addEventListener('change', () => refreshRows());
-                const contrast = () => {
-                    if (!fg) return h('span');
-                    const r = ratio(value(fg), value(k));
-                    return h('span', { class: 'cr ' + (r >= 4.5 ? 'ok' : 'bad'), title: t('Kontrast der Schrift') }, r.toFixed(1).replace('.', C.numfmt().dec) + ' : 1');
-                };
-                let badge = contrast();
-                let fgInp = null;
-                if (fg) {
-                    fgInp = h('input', { type: 'color', 'aria-label': t('Schrift: {n}', { n: t(name) }), value: hexRgb(value(fg)) ? value(fg) : '#000000', style: { width: '34px', height: '34px' } });
-                    fgInp.addEventListener('input', () => { draft.vars[fg] = fgInp.value; apply(s, draft); C.app && C.app.refresh(); badge.replaceWith(badge = contrast()); });
-                }
-                rows.append(h('div', { class: 'mrow' }, inp,
-                    h('span', { class: 'nm' }, t(name), sub ? h('small', null, t(sub)) : null),
-                    h('span', { style: { display: 'flex', gap: '8px', 'align-items': 'center' } }, badge, fgInp)));
+                if (!hexRgb(value(k))) continue;
+                const sw = h('span', { class: 'sw' }, fg ? 'Aa' : ''), cr = h('span', { class: 'cr', title: t('Kontrast der Schrift') });
+                refs[k] = { sw, cr, fg };
+                rows.append(h('button', { type: 'button', class: 'mrow', 'aria-pressed': String(k === sel), 'aria-expanded': String(k === sel), on: { click: () => { sel = k; layer = 'bg'; hsl = null; refreshRows(); editor(); } } },
+                    sw, h('span', { class: 'nm' }, t(name), sub ? h('small', null, t(sub)) : null), cr));
+                if (k === sel) rows.append(ed);
+                paintRow(k);
             }
         };
-        let autoText = true;
+        const set = hex => {
+            const k = target(), fg = field()[3];
+            draft.vars[k] = hex;
+            if (layer === 'bg' && fg && autoText) draft.vars[fg] = bestText(hex, value(fg));
+            if (k === '--acc') draft.vars['--acc-fg'] = bestText(hex);
+            apply(s, draft); C.app && C.app.refresh();
+            updateRows();
+            showVals();
+        };
+        let hue, sat, lig, picker, code, sliders;
+        const showVals = () => {
+            if (!hue) return;
+            const hex = value(target());
+            if (!hsl || hslHex(hsl) !== hex) hsl = hexHsl(hex);
+            hue.value = hsl[0]; sat.value = hsl[1]; lig.value = hsl[2];
+            sliders.style.setProperty('--h', hsl[0]); sliders.style.setProperty('--s', hsl[1] + '%'); sliders.style.setProperty('--l', hsl[2] + '%');
+            if (hexRgb(hex)) picker.value = hex;
+            if (document.activeElement !== code) code.value = hex;
+        };
+        const editor = () => {
+            const [k, name, , fg] = field();
+            const range = (cls, label, max, i) => {
+                const r = h('input', { type: 'range', min: '0', max: String(max), step: '1', 'aria-label': label });
+                r.addEventListener('input', () => { hsl = hsl || hexHsl(value(target())); hsl[i] = +r.value; set(hslHex(hsl)); });
+                peekOnDrag(r);
+                return [h('label', { class: 'sl ' + cls }, h('span', null, label), r), r];
+            };
+            let hl, sl2, ll;
+            [hl, hue] = range('hue', t('Farbton'), 360, 0);
+            [sl2, sat] = range('sat', t('Sättigung'), 100, 1);
+            [ll, lig] = range('lig', t('Helligkeit'), 100, 2);
+            sliders = h('div', { class: 'sliders' }, hl, sl2, ll);
+            picker = h('input', { type: 'color', 'aria-label': t('Farbwähler') });
+            picker.addEventListener('input', () => { hsl = hexHsl(picker.value); set(picker.value.toLowerCase()); });
+            code = h('input', { type: 'text', class: 'field hex', maxlength: 7, spellcheck: 'false', autocomplete: 'off', autocapitalize: 'none', enterkeyhint: 'done', 'aria-label': t('Farbcode') });
+            code.addEventListener('change', () => {
+                let v = code.value.trim().toLowerCase().replace(/^#/, '');
+                if (/^[0-9a-f]{3}$/.test(v)) v = v.replace(/./g, '$&$&');
+                if (/^[0-9a-f]{6}$/.test(v)) { hsl = hexHsl('#' + v); set('#' + v); } else showVals();
+            });
+            code.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); code.blur(); } });
+            const layers = fg ? h('div', { class: 'chips', style: { 'justify-content': 'flex-start' } },
+                ...[['bg', 'Fläche'], ['fg', 'Schrift']].map(([v, n]) => h('button', { type: 'button', 'aria-pressed': String(layer === v), on: { click: () => { layer = v; hsl = null; editor(); } } }, t(n)))) : null;
+            const g = groupOf(k);
+            let gradRow = null;
+            if (g) {
+                const gsw = h('button', { type: 'button', class: 'switch', role: 'switch', 'aria-checked': String(gradOn(g, draft.vars)), 'aria-label': t('Farbverlauf') });
+                gsw.addEventListener('click', () => {
+                    if (s.keyGrad === false) { C.ui.toast(t('Der Farbverlauf ist in den Einstellungen ganz ausgeschaltet.')); return; }
+                    draft.vars['--' + g + '-grad'] = gradOn(g, draft.vars) ? '0' : '1';
+                    gsw.setAttribute('aria-checked', String(gradOn(g, draft.vars)));
+                    apply(s, draft); C.app && C.app.refresh(); updateRows();
+                });
+                gradRow = h('div', { class: 'row' }, h('span', null, t('Farbverlauf'), h('small', null, t('macht die Fläche plastisch, nur für diese Fläche'))), gsw);
+            }
+            ed.replaceChildren(h('div', { class: 'mix-title' }, t(name)), layers, sliders,
+                h('div', { class: 'pick' }, h('label', { class: 'btn' }, picker, t('Farbwähler')), code), gradRow);
+            hsl = null;
+            showVals();
+        };
         refreshRows();
-
+        editor();
         const baseChips = h('div', { class: 'chips', style: { 'justify-content': 'flex-start' } });
         const fillBase = () => baseChips.replaceChildren(...THEMES.map(th => h('button', {
             type: 'button', 'aria-pressed': String(draft.base === th.id),
@@ -271,6 +492,7 @@
         const r0 = parseInt(draft.vars['--radius-key'] || readVar('--radius-key'), 10);
         radius.value = String(isNaN(r0) ? 12 : Math.min(32, r0));
         radius.addEventListener('input', () => { draft.vars['--radius-key'] = (+radius.value >= 32 ? 999 : radius.value) + 'px'; apply(s, draft); C.app && C.app.refresh(); });
+        peekOnDrag(radius);
 
         const fontBtn = h('button', { type: 'button', class: 'btn', on: { click: e => C.ui.menu(e.currentTarget, FONTS.map(([v, n]) => ({
             label: t(n), checked: (draft.vars['--disp-font'] || '') === v,
@@ -317,13 +539,13 @@
                 h('h3', null, t('Grundlage')), baseChips,
                 h('h3', null, t('Farben')),
                 h('div', { class: 'row' }, h('span', null, t('Schrift automatisch anpassen'), h('small', null, t('wählt zu jeder Tastenfarbe eine gut lesbare Schrift'))), autoSw),
-                rows,
+                rows, peekRow(),
                 h('div', { class: 'chips', style: { 'justify-content': 'flex-start', 'margin-top': '12px' } },
                     h('button', { type: 'button', on: { click: harmon } }, t('Passend zur Akzentfarbe')),
                     h('button', { type: 'button', on: { click: fixAll } }, t('Kontrast reparieren')),
                     h('button', { type: 'button', on: { click: () => { draft.vars = {}; live(); } } }, t('Zurücksetzen'))),
                 h('h3', null, t('Form und Schrift')),
-                h('div', { class: 'row' }, h('span', null, t('Rundung der Tasten')), h('span', { style: { flex: '0 0 50%' } }, radius)),
+                h('label', { class: 'sl rad' }, h('span', null, t('Rundung der Tasten')), radius),
                 h('div', { class: 'row' }, h('span', null, t('Schrift der Anzeige')), fontBtn)),
             foot: [
                 h('button', { type: 'button', class: 'btn', on: { click: () => sh.close() } }, t('Verwerfen')),
@@ -353,5 +575,5 @@
         });
     }
 
-    C.theme = { THEMES, apply, picker, mixer, resolve, ratio, bestText, mix, hexRgb, customs, mini, expand };
+    C.theme = { THEMES, apply, picker, mixer, resolve, ratio, bestText, mix, hexRgb, customs, mini, expand, gradient, hexHsl, hslHex, gradOn, peekOnDrag, bgCss, bgPaint, loadBg };
 })(self.Calc = self.Calc || {});

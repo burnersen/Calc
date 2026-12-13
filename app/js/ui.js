@@ -249,7 +249,15 @@
         const w = el.clientWidth;
         if (!w) return;
         const sw = el.scrollWidth;
-        if (sw > w + 1) el.style.fontSize = Math.max(min || size * 0.4, Math.floor(size * w / sw * 0.97)) + 'px';
+        if (sw > w + 1) {
+            let f = Math.max(min || size * 0.4, Math.floor(size * w / sw * 0.97));
+            el.style.fontSize = f + 'px';
+            // Schrift wächst nicht ganz gleichmäßig (Abstände, Hochzahlen): bis zu dreimal nachfassen
+            for (let i = 0; i < 3 && el.scrollWidth > w + 1 && f > (min || 0); i++) {
+                f = Math.max(min || size * 0.4, Math.floor(f * w / el.scrollWidth * 0.97));
+                el.style.fontSize = f + 'px';
+            }
+        }
     };
 
     /* ---------- Zwischenablage, Dateien ---------- */

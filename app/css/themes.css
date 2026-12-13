@@ -220,6 +220,7 @@
     --key-shadow: 0 0 #0000;
     --key-shadow-down: inset 0 0 0 4px #ffd60a;
     --body-shadow: none;
+    --auto-grad: 0;
     --press-scale: .97;
     --focus: #ffd60a;
 }

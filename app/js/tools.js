@@ -177,7 +177,7 @@
             if (V[id] == null && def != null) V[id] = def;
             const inp = h('input', { class: 'field', type: type || 'text', inputmode: type ? null : 'decimal', autocomplete: 'off', enterkeyhint: 'done', 'aria-label': t(label) });
             inp.value = V[id] == null ? '' : String(V[id]).replace('.', type ? '.' : nf.dec);
-            inp.addEventListener('input', () => { V[id] = inp.value; calc(); });
+            inp.addEventListener('input', () => { V[id] = inp.value; if (id === 'fxC') { const e = form.querySelector('.tool-ecb'); if (e && e.refill) e.refill(); } calc(); });
             return h('label', { class: 'tf' }, h('span', null, t(label)), h('span', { class: 'tf-in' }, inp, unit ? h('i', null, unit) : null));
         }
         function pick(id, opts, def) {
@@ -185,6 +185,26 @@
             const box = h('div', { class: 'chips', style: { 'justify-content': 'flex-start', margin: '4px 0 6px' } });
             const fill = () => box.replaceChildren(...opts.map(([v, n]) => h('button', { type: 'button', 'aria-pressed': String(V[id] === v), on: { click: () => { V[id] = v; fill(); build(); } } }, t(n))));
             fill();
+            return box;
+        }
+        /** Knopf: aktuellen EZB-Kurs für die eingetragene Währung übernehmen (Kurse aus fx.js, offline die zuletzt geholten) */
+        function ecb() {
+            if (!C.fx) return null;
+            const box = h('div', { class: 'tool-ecb' });
+            const fill = () => {
+                const d = C.fx.data(), code = String(V.fxC || '').trim().toUpperCase();
+                const k = d && /^[A-Z]{3}$/.test(code) && code !== 'EUR' ? C.fx.rate('EUR', code, d.rates) : null;
+                if (k) {
+                    const when = date(d.date), kp = k.roundSig(6);
+                    box.replaceChildren(h('button', { type: 'button', class: 'btn', on: { click: () => { V.fxR = kp.toPlain(); V.fxC = code; build(); } } },
+                        t('EZB-Kurs vom {d} übernehmen: 1 € = {k} {c}', { d: when, k: plain(kp), c: code })));
+                } else if (!d) {
+                    box.replaceChildren(h('button', { type: 'button', class: 'btn', on: { click: async () => { box.firstChild.disabled = true; const r = await C.fx.refresh(true); if (!r.ok) C.ui.toast(t('Keine Verbindung. Sobald Internet da ist, kommen die Kurse.')); fill(); } } }, t('Aktuelle EZB-Kurse laden')));
+                } else box.replaceChildren(h('small', { class: 'tool-hint' }, t('Für diese Währung hat die EZB keinen Kurs.')));
+            };
+            fill();
+            if (C.fx.data() && C.fx.stale()) C.fx.refresh().then(r => { if (r.ok && box.isConnected) fill(); });
+            box.refill = fill;
             return box;
         }
         const rateChips = id => pick(id, [['19', '19 %'], ['7', '7 %'], ['0', '0 %'], ['own', 'eigener']], ['19', '7', '0'].includes(rateDef) ? rateDef : 'own');
@@ -214,7 +234,7 @@
                 V.pcM === 'of' ? [field('pcP', 'Prozent', '%'), field('pcG', 'von', '', startVal)]
                     : V.pcM === 'share' ? [field('pcW', 'Teil', '', startVal), field('pcG2', 'vom Ganzen', '')]
                         : [field('pcO', 'Alter Wert', '', startVal), field('pcN', 'Neuer Wert', '')]],
-            fx: () => [field('fxR', 'Kurs: 1 € =', '', '1.08'), field('fxC', 'Währung', '', 'USD', 'text'),
+            fx: () => [field('fxR', 'Kurs: 1 € =', '', '1.08'), field('fxC', 'Währung', '', 'USD', 'text'), ecb(),
                 pick('fxD', [['to', '€ → Fremdwährung'], ['from', 'Fremdwährung → €']], 'to'), field('fxA', 'Betrag', '', startVal)],
         };
 

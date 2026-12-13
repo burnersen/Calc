@@ -8,9 +8,9 @@
 
 **[⬇️ Download the latest release](../../releases/latest)** · **[☕ Buy me a coffee](https://ko-fi.com/burnersen)**
 
-A calculator with three modes: **Basic** for quick everyday sums, **Scientific** like the school calculator you remember, and **Office**, a desk calculator with a running paper tape and bookkeeping tools (VAT, rule of three, cash discount, interest …). Plus four **extras**: a **worksheet** to calculate like on a notepad, **date & time** with working days and German public holidays, a **unit converter** and a **graph** with zeros, maxima and minima. Seventeen themes, your own colors, German and English. Runs in the browser and as an app on phones, tablets and computers, edge to edge in full screen, and keeps itself up to date.
+A calculator with three modes: **Basic** for quick everyday sums, **Scientific** like the school calculator you remember, and **Office**, a desk calculator with a running paper tape and bookkeeping tools (VAT, rule of three, cash discount, interest …). Plus four **extras**: a **worksheet** to calculate like on a notepad, **date & time** with working days and German public holidays, a **unit and currency converter** with daily ECB rates and a **graph** with zeros, maxima and minima. Seventeen themes with 3D keys, your own colors and background picture, German and English. Runs in the browser and as an app on phones, tablets and computers, edge to edge in full screen, and keeps itself up to date.
 
-Calc is an installable web app (PWA). Open it once and everything is stored on the device, after that Calc runs **completely without internet**, for good. There is no server, no account, no database. Everything you save stays in your browser. Plain JavaScript and CSS, no frameworks, no dependencies, no build step, nothing is loaded from third-party servers.
+Calc is an installable web app (PWA). Open it once and everything is stored on the device, after that Calc runs **completely without internet**, for good. There is no server, no account, no database. Everything you save stays in your browser. Plain JavaScript and CSS, no frameworks, no dependencies, no build step, nothing is loaded from third-party servers. The only exception: if you use the currency converter, Calc fetches the ECB exchange rates once a day (via the free Frankfurter service, no account, no data about you).
 
 Upload `calc-install.php`, open it in the browser, done. Or unpack the ZIP and upload it, which works on any web space, even without PHP.
 
@@ -39,11 +39,16 @@ Upload `calc-install.php`, open it in the browser, done. Or unpack the ZIP and u
     <td align="center" width="33%"><img src="docs/en/datum.png" alt="Date and time: difference of two dates and working days" width="230"><br><sub>New: date & time</sub></td>
     <td align="center" width="33%"><img src="docs/en/graph.png" alt="Graph of a parabola and a sine wave" width="230"><br><sub>New: graph</sub></td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/en/waehrung.png" alt="Currency converter in the School classic theme: 250 euros in all currencies, ECB rates with date" width="230"><br><sub>New in 1.3.0: currencies with ECB rates</sub></td>
+    <td align="center"><img src="docs/en/hintergrund.png" alt="Basic in the Night theme with an own background picture as the case" width="230"><br><sub>New: own background picture</sub></td>
+    <td align="center"><img src="docs/en/quer-einfach.png" alt="Basic mode in landscape on a phone" width="230"><br><sub>Landscape: the number always fits</sub></td>
+  </tr>
 </table>
 
 <p align="center"><img src="docs/en/computer.png" alt="Office mode on a computer: paper tape on the left, desk calculator on the right" width="820"></p>
 
-<sub>Screenshots of version 1.2.0. The calculations are made up.</sub>
+<sub>Screenshots of version 1.3.0. The calculations are made up.</sub>
 
 ## The three modes
 
@@ -76,20 +81,24 @@ Modelled on classic school calculators: calculation with cursor on top, result b
 - **Copy, share, save, print:** as aligned text, as a spreadsheet (CSV) or on paper. **New tape** moves the old one to the **archive**.
 - Portrait phones show the tape on top (drag to resize), landscape, tablets and computers next to the keys.
 - **Calculates the way bookkeeping needs it:** exact inside, only what is printed is rounded, and every printed number is exactly the one used from there on. 0.333 + 0.333 + 0.334 gives 1.00, 10 ÷ 3 × 3 gives 10.00. Tax is rounded to the cent per calculation, net + tax is always exactly gross. Pressing “=” again repeats the last calculation.
-- **Office tools** (calculator icon on the tape, <kbd>W</kbd> on a computer): **VAT** from net, gross or tax, **mixed invoice** with 19 % and 7 %, **rule of three** (direct and inverse), **cash discount** with due dates and the equivalent yearly rate, **stacked discounts**, **pricing** (markup, margin, selling price), **interest** (30/360 or actual days), **percent** and **currency**. The result goes onto the tape with labels, or into the display.
+- **Office tools** (calculator icon on the tape, <kbd>W</kbd> on a computer): **VAT** from net, gross or tax, **mixed invoice** with 19 % and 7 %, **rule of three** (direct and inverse), **cash discount** with due dates and the equivalent yearly rate, **stacked discounts**, **pricing** (markup, margin, selling price), **interest** (30/360 or actual days), **percent** and **currency** (own rate or the current ECB rate with one tap). The result goes onto the tape with labels, or into the display.
 
 ## Extras
 
 - **Worksheet:** write line by line like on a notepad, text is allowed, the result appears on the right (tap to copy). `Rent = 850` remembers a value, `sum` adds up the lines above (up to the last empty line or `# heading`), `prev` is the line before, `19 % of 250` and `200 + 10 %` work like on a desk calculator. Exact decimals, several named sheets, copy or save with results.
 - **Date & time:** days between two dates, weeks, years/months/days, **working days Mon–Fri without the public holidays of the chosen German state**, calendar weeks; deadlines in days, working days, weeks, months or years with the next working day; working time with break and hourly rate; adding up hours (`7:45`, `6.5`, `1h 20m`).
+- **Currency:** daily reference rates of the European Central Bank (more than 30 currencies), fetched once a day after 16:30 and kept on the device, so offline the last rates stay in use with their date shown. “Reload” fetches right away (at most once a minute). Exact conversion via the euro, shown with two decimals.
 - **Unit converter:** length, area, volume, weight, temperature, speed, time, data, energy, power, pressure, angle and number bases. One value, all units at a glance, exact factors.
 - **Graph:** up to three functions written like in a school book (`x^2 - 2x - 3`, `sin x`, `|x-3|`), drag to move, pinch or scroll to zoom, tap for a value. Finds zeros, maxima, minima and intersections in the visible area, plus a table of values.
 
 ## Look and feel
 
 - **Seventeen themes** that differ in shape, shadow and type, not just color: **Clear**, **Night**, **Aurora**, **School calculator** (greenish LCD with 7-segment digits and faint unlit segments, solar cell, golden second functions; an original design, not a copy of any particular model), **Retro** (glowing digits behind black glass), **Paper**, **Contrast** and since 1.1.0 **Sage**, **Sand**, **Lavender**, **Ocean**, **Graphite** (true black) and **Mocha**, and since 1.2.0 four themes in the style of well-known school calculators (original designs, no brands): **School classic**, **Solar**, **Graphing** and **Eighties**. **Like the device** follows light and dark mode.
+- **School classic** is the theme on first start since 1.3.0.
+- **3D keys:** a light gradient in each key's own color, readability preserved. Turn it off in the settings or per area in the color mixer.
+- **Own background picture:** pick a photo under Design and it becomes the case behind display and keys. The keys keep the theme colors, a veil slider calms the picture. It is scaled to screen size and stays on the device.
 - Every key label has at least 4.5:1 contrast, the display 7:1, checked by an automated test.
-- **Color mixer:** recolor accent, background, case, display, every key group, second-function labels and the tape, live on the real calculator, with a contrast badge per row, automatic text colors, “Fix contrast” and “Match the accent color”. Save as many own themes as you like, export and import them as files.
+- **Color mixer:** recolor accent, background, case, display, every key group, second-function labels and the tape, live on the real calculator, with a contrast badge per row, automatic text colors, “Fix contrast” and “Match the accent color”. Since 1.3.0 with sliders for hue, saturation and lightness, a color picker and hex code. **While you drag a slider the window disappears** so you see the calculator live, it comes back when you let go. Save as many own themes as you like, export and import them as files.
 - Keys react on touch with visible feedback, optional vibration and click. **No keyboard pops up unexpectedly:** there is no input field you did not open yourself.
 - Full keyboard support on computers, press <kbd>?</kbd> for all shortcuts.
 

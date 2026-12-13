@@ -299,7 +299,11 @@
         document.fonts && document.fonts.ready.then(() => app.views[app.mode].render());
         addEventListener('beforeinstallprompt', e => { e.preventDefault(); app.installEvent = e; });
         addEventListener('appinstalled', () => { app.installEvent = null; C.ui.toast(t('Calc ist installiert.')); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); });
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') app.wake(); });
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { app.wake(); fxLater(); } });
+        // Wechselkurse nur nachladen, wenn sie schon einmal gebraucht wurden (sonst geht nichts ins Netz)
+        const fxLater = () => { if (C.fx && C.fx.data() && navigator.onLine !== false) setTimeout(() => C.fx.refresh(), 3000); };
+        addEventListener('online', fxLater);
+        fxLater();
         app.wake();
         fullscreen();
         serviceWorker();
