@@ -190,36 +190,29 @@
     }
 
     /* ---------- Vollbild ----------
-       Installiert (Home-Bildschirm) läuft Calc randlos: die Seite reicht unter die Statusleiste und bis ganz unten,
-       Hintergrund und Gehäuse laufen durch, nur die Tasten halten Abstand zu Kamera-Aussparung und Home-Balken.
-       iOS meldet in installierten Web-Apps die Höhe manchmal um die Statusleiste zu kurz (WebKit-Bug 301994),
-       dann bliebe unten ein Streifen frei. Calc misst deshalb selbst nach und nimmt die volle Bildschirmhöhe,
-       aber nur, wenn das Fenster wirklich den ganzen Bildschirm füllt (nicht in Split View oder Stage Manager). */
+       Installiert (Home-Bildschirm) läuft Calc randlos wie die Laufschrift von LED: der Rechner ist eine feste Ebene mit
+       der vollen Bildschirmhöhe (CSS, 100lvh, siehe app.css), die Seite selbst bleibt stehen und lässt sich nie schieben.
+       Nur wenn iOS auch damit zu kurz bleibt (WebKit-Bug 301994), nimmt Calc einmal beim Start und beim Drehen die
+       Bildschirmhöhe. Kein Nachmessen bei jedem Öffnen eines Menüs: das schaukelte sich in 1.1.0 auf und flackerte. */
     function fullscreen() {
         const standalone = () => matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
         const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        root.classList.toggle('standalone', standalone());
         const fit = () => {
-            const sa = standalone();
-            root.classList.toggle('standalone', sa);
-            let full = 0;
-            if (ios && sa && screen.width && screen.height) {
-                const land = matchMedia('(orientation: landscape)').matches;
-                const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height);
-                const fw = land ? b : a, fh = land ? a : b;
-                const ih = Math.max(innerHeight, document.documentElement.clientHeight);
-                if (Math.abs(innerWidth - fw) <= 2 && fh > ih && fh - ih <= 80) full = fh;
+            root.classList.remove('fullh');
+            root.style.removeProperty('--app-h');
+            if (!ios || !standalone() || !screen.width || !screen.height) return;
+            const land = matchMedia('(orientation: landscape)').matches;
+            const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height);
+            const fw = land ? b : a, fh = land ? a : b;
+            const have = document.getElementById('app').getBoundingClientRect().height;
+            if (Math.abs(innerWidth - fw) <= 2 && fh - have > 1 && fh - have <= 80) {
+                root.style.setProperty('--app-h', fh + 'px');
+                root.classList.add('fullh');
             }
-            if (full) { root.style.setProperty('--app-h', full + 'px'); root.style.setProperty('--gap-b', (full - Math.max(innerHeight, document.documentElement.clientHeight)) + 'px'); }
-            else { root.style.removeProperty('--app-h'); root.style.removeProperty('--gap-b'); }
-            // fehlt dabei auch der Abstand oben (env() meldet 0), dient die fehlende Höhe als Abstand zur Statusleiste
-            if (full && !matchMedia('(orientation: landscape)').matches) root.style.setProperty('--safe-fix', Math.min(64, full - Math.max(innerHeight, document.documentElement.clientHeight)) + 'px');
-            else root.style.removeProperty('--safe-fix');
-            root.classList.toggle('fullh', !!full);
         };
-        fit();
-        addEventListener('resize', fit);
-        addEventListener('orientationchange', () => setTimeout(fit, 250));
-        if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+        requestAnimationFrame(fit);
+        addEventListener('orientationchange', () => setTimeout(fit, 400));
         // Android und Co.: installierte App beim Tippen ins echte Vollbild, ohne Statusleiste und Navigationsleiste
         const touch = matchMedia('(pointer: coarse)').matches;
         document.addEventListener('pointerup', () => {
