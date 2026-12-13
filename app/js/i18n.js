@@ -520,5 +520,13 @@
         "Echtes Schwarz, spart Akku": "True black, saves battery",
         "Mokka": "Mocha",
         "Warmes Dunkelbraun, Streifen wie Papier": "Warm dark brown, tape like paper",
+        "Schulklassiker": "School classic",
+        "Schieferblau mit weißen Tasten": "Slate blue with white keys",
+        "Solar": "Solar",
+        "Dunkles Gehäuse, Solarzelle, gelbe Zweitfunktion": "Dark case, solar cell, yellow shift",
+        "Grafikrechner": "Graphing",
+        "Schwarz mit hellem Farbdisplay": "Black with a bright colour screen",
+        "Achtziger": "Eighties",
+        "Silbernes Alu und Segmentziffern": "Silver aluminium and segment digits",
     };
 })(self.Calc = self.Calc || {});

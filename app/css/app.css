@@ -324,7 +324,7 @@ dialog .sh-head .ib:focus-visible { outline-color: transparent; box-shadow: 0 0 
     font: 500 calc(15px * var(--tape-size, 1))/1.55 var(--tape-font); font-variant-numeric: tabular-nums;
     user-select: text; -webkit-user-select: text;
 }
-[data-theme="papier"] .tape-list, [data-theme="schule"] .tape-list {
+[data-theme="papier"] .tape-list, [data-theme="schule"] .tape-list, [data-theme="klassik"] .tape-list, [data-theme="lcd"] .tape-list {
     background-image: repeating-linear-gradient(180deg, transparent 0 calc(1.55em - 1px), color-mix(in srgb, var(--tape-ink) 6%, transparent) calc(1.55em - 1px) 1.55em);
     background-position: 0 10px; background-attachment: local;
 }
@@ -562,3 +562,39 @@ kbd { display: inline-block; min-width: 1.8em; padding: 2px 6px; border-radius: 
 .tool-hint, .tool-err { margin: 8px 0; font-size: 14px; color: var(--muted); }
 .tool-err { color: var(--danger); }
 @media (max-width: 420px) { .tf-in { flex-basis: 170px; } }
+
+/* ---------- Schulrechner-Designs (Schulklassiker, Solar, Grafikrechner, Achtziger) ----------
+   Wie Schulrechner und Retro: Typenschild über der Anzeige, Zweitbelegung über der Taste, Kopfzeile auf dem Gehäuse. */
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .bar .ib { color: var(--alt); }
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .seg button[aria-selected="true"] { color: var(--acc-fg); }
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .deco { display: flex; }
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .fnpad .k { --face-inset: 30% 5% 0 5%; --face-top: 30%; }
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .fnpad .k .alt { height: 30%; font-size: .62em; align-items: flex-end; padding-bottom: 2px; }
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .fnpad .k.has-alt .lb { top: 30%; }
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .sci .main .k { --face-inset: 20% 3% 0 3%; --face-top: 20%; }
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .sci .main .k .alt { height: 20%; font-size: .5em; align-items: flex-end; padding-bottom: 1px; }
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .sci .main .k.has-alt .lb { top: 20%; }
+@container stage (max-height: 430px) and (min-aspect-ratio: 1/1) {
+    :is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .fnpad .k { --face-inset: 24% 5% 0 5%; --face-top: 24%; }
+    :is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .fnpad .k .alt { height: 24%; }
+    :is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .fnpad .k.has-alt .lb { top: 24%; }
+}
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .ind { font-family: 'JetBrains Mono', monospace; letter-spacing: .02em; font-weight: 600; }
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .k.num { font-weight: 600; }
+[data-theme="klassik"] .fnpad .k { --radius-key: 6px; }
+[data-theme="solar"] .fnpad .k { --radius-key: 999px; }
+[data-theme="klassik"] .deco .brand { color: #e8eef6; }
+[data-theme="solar"] .deco .brand { color: #d7dce5; }
+[data-theme="solar"] .deco .brand b { font-style: italic; letter-spacing: .1em; }
+[data-theme="grafik"] .deco .solar { display: none; }
+[data-theme="grafik"] .deco .brand { color: #eef1f5; }
+[data-theme="grafik"] .deco .brand b { letter-spacing: .08em; }
+[data-theme="grafik"] .deco::after { content: ''; flex: 0 0 46px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #6cb4ff, #7be0a5); opacity: .85; }
+[data-theme="lcd"] .deco .brand { color: #3b342e; }
+[data-theme="lcd"] .deco .brand b { font: italic 800 16px/1 Georgia, 'Times New Roman', serif; letter-spacing: .05em; }
+[data-theme="lcd"] .deco .solar { background: #2a2622; }
+[data-theme="solar"], [data-theme="grafik"] { --hover-b: 1.18; --down-b: 1.25; }
+@media (pointer: fine) and (min-width: 760px) and (min-height: 560px) {
+    :is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .bar .ib { color: var(--text); }
+    :is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .seg { background: var(--body); }
+}

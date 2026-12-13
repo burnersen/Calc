@@ -23,7 +23,7 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = (process.env.OUT || require('os').tmpdir() + '/calc-geraete') + '/';
 const SHOTS = !!process.env.SHOTS;
 const DEVS = (process.env.DEVS || 'iPhone SE,iPhone 15 Pro Max,Pixel 7,Galaxy S9+,Galaxy Tab S4,iPad Mini,iPad (gen 7),iPad Pro 11,Desktop,Desktop FHD,Laptop').split(',');
-const THEMES = (process.env.THEMES || 'klar,nacht,aurora,schule,retro,papier,kontrast,salbei,sand,lavendel,ozean,graphit,mokka').split(',');
+const THEMES = (process.env.THEMES || 'klar,nacht,aurora,schule,retro,papier,kontrast,salbei,sand,lavendel,ozean,graphit,mokka,klassik,solar,grafik,lcd').split(',');
 const MODES = (process.env.MODES || 'basic,sci,office').split(',');
 fs.mkdirSync(OUT, { recursive: true });
 

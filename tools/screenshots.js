@@ -44,6 +44,10 @@ const SHOTS = [
     ['mokka', phone, 'office', 'mokka'],
     ['lavendel', phone, 'basic', 'lavendel'],
     ['graphit', phone, 'basic', 'graphit'],
+    ['klassik', phone, 'sci', 'klassik'],
+    ['solar', phone, 'sci', 'solar'],
+    ['grafik', phone, 'basic', 'grafik'],
+    ['achtziger', phone, 'office', 'lcd'],
 ];
 
 function serve() {
