@@ -137,6 +137,17 @@ async function check(page, mode) {
         const h = await page.evaluate(() => Math.round(document.getElementById('app').getBoundingClientRect().height));
         if (h !== 852) { problems++; report.push('iPhone als App: Calc ist ' + h + ' statt 852 px hoch (Streifen unten frei)'); }
         else console.log('iPhone als App: füllt den ganzen Bildschirm (852 px)');
+        // die Seite selbst darf nicht höher werden als das, was iOS meldet (sonst lässt sie sich schieben und flackert unten)
+        const sh = await page.evaluate(() => document.documentElement.scrollHeight);
+        if (sh > 793) { problems++; report.push('iPhone als App: Seite ist ' + sh + ' px hoch und lässt sich schieben'); }
+        // Fenster unten bis ganz an den Rand
+        await page.evaluate(() => { Calc.app.setMode('office', true); Calc.app.views.office.archive(); });
+        await page.waitForSelector('dialog.sheet[open]');
+        await page.waitForTimeout(500);
+        const db = await page.evaluate(() => Math.round(document.querySelector('dialog.sheet[open]').getBoundingClientRect().bottom));
+        if (db !== 852) { problems++; report.push('iPhone als App: Fenster endet bei ' + db + ' statt 852 px'); }
+        else console.log('iPhone als App: Fenster reichen bis ganz unten');
+        await page.evaluate(() => document.querySelector('dialog.sheet[open]').close());
         // Büro-Werkzeuge am Handy: öffnen, ohne dass die Tastatur aufklappt
         await page.evaluate(() => { Calc.app.setMode('office', true); Calc.app.views.office.openTools(); });
         await page.waitForSelector('dialog.sheet .tool-form');

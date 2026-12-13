@@ -6,8 +6,11 @@
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--body-solid, var(--bg)); }
 /* Installierte App auf iPhone/iPad: volle Bildschirmhöhe, auch wenn iOS sich um die Statusleiste verrechnet (siehe app.js, fullscreen) */
-html.fullh, html.fullh body { height: var(--app-h); }
+/* Nur fest stehende Ebenen werden größer, nie die Seite selbst: wäre html oder body höher als das, was iOS meldet,
+   ließe sich die Seite ein Stück schieben, und unten flackert es (1.1.0). Fenster und ihr Schleier reichen ebenso bis ganz unten. */
 html.fullh #app { bottom: auto; height: var(--app-h); }
+html.fullh dialog.sheet { bottom: calc(0px - var(--gap-b, 0px)); }
+html.fullh dialog.sheet::backdrop { bottom: calc(0px - var(--gap-b, 0px)); }
 body {
     background: var(--bg-paint, var(--bg)); color: var(--text);
     font: 16px/1.4 var(--ui-font); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;

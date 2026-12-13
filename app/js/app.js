@@ -209,7 +209,8 @@
                 const ih = Math.max(innerHeight, document.documentElement.clientHeight);
                 if (Math.abs(innerWidth - fw) <= 2 && fh > ih && fh - ih <= 80) full = fh;
             }
-            if (full) root.style.setProperty('--app-h', full + 'px'); else root.style.removeProperty('--app-h');
+            if (full) { root.style.setProperty('--app-h', full + 'px'); root.style.setProperty('--gap-b', (full - Math.max(innerHeight, document.documentElement.clientHeight)) + 'px'); }
+            else { root.style.removeProperty('--app-h'); root.style.removeProperty('--gap-b'); }
             // fehlt dabei auch der Abstand oben (env() meldet 0), dient die fehlende Höhe als Abstand zur Statusleiste
             if (full && !matchMedia('(orientation: landscape)').matches) root.style.setProperty('--safe-fix', Math.min(64, full - Math.max(innerHeight, document.documentElement.clientHeight)) + 'px');
             else root.style.removeProperty('--safe-fix');
