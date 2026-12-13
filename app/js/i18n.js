@@ -507,5 +507,6 @@
         "Vollbild beenden": "Exit full screen",
         "Vollbild in der App": "Full screen in the app",
         "Android: ohne Statusleiste und Navigationsleiste. iPhone und iPad blenden die Leisten im Querformat selbst aus.": "Android: without status bar and navigation bar. iPhone and iPad hide the bars in landscape by themselves.",
+        "Calc ist jetzt auf Version {v}.": "Calc is now on version {v}.",
     };
 })(self.Calc = self.Calc || {});

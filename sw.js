@@ -2,10 +2,12 @@
    Danach kommt alles aus diesem Vorrat, auch ganz ohne Internet, dauerhaft.
    Das Netz wird nur gefragt, ob es eine neue Version gibt. Die Liste und die Prüfsumme schreibt tools/build-release.php,
    ändert sich eine Datei, ändert sich BUILD, und der Browser holt die neue Version im Hintergrund.
+   Eine neue Version übernimmt sofort, sobald sie komplett auf dem Gerät liegt (wie bei LED Lauftext). Die Seite lädt
+   sich dann im nächsten ruhigen Moment neu (app.js). Ohne Netz passiert nichts: der alte Vorrat bleibt, bis es klappt.
    Einstellungen, Verlauf und Streifen liegen nicht hier, sondern im Speicher des Browsers (localStorage). */
 'use strict';
-const VERSION = '1.0.1';
-const BUILD = '8976537c41b6';
+const VERSION = '1.1.0';
+const BUILD = '5c3e074825ac';
 const FILES = [
     './',
     'index.html',
@@ -43,9 +45,8 @@ const FILES = [
 const CACHE = 'calc-' + VERSION + '-' + BUILD;
 
 self.addEventListener('install', e => {
-    e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
-    // beim allerersten Mal sofort übernehmen, bei Updates wartet die neue Version auf „Jetzt laden“
-    e.waitUntil(self.clients.matchAll().then(list => { if (!list.length) return self.skipWaiting(); }));
+    // erst alles laden, dann übernehmen. Fehlt eine Datei (kein Netz), scheitert die Installation und der alte Vorrat bleibt.
+    e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {

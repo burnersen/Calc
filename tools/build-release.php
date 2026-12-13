@@ -76,7 +76,7 @@ echo "sw.js aktuell: Version $version, Build $build, " . count($cacheList) . " D
 if ($mode === 'check') exit(0);
 
 /* ---------- 2) Tests ---------- */
-foreach (['tools/installer-template.php', 'tools/build-release.php'] as $p) {
+foreach (['tools/installer-template.php', 'tools/build-release.php', 'calc-update.php'] as $p) {
     exec('php -l ' . escapeshellarg($root . '/' . $p) . ' 2>&1', $out, $rc);
     if ($rc !== 0) fail("Syntaxfehler in $p:\n" . implode("\n", $out));
 }
@@ -90,7 +90,7 @@ if ($skipTests) {
 }
 
 /* ---------- 3) Installer: Vorlage + eingepackte Dateien (Pfad, SHA-256, Base64 pro Zeile) ---------- */
-$files = array_merge(['index.html', 'sw.js', 'manifest.webmanifest', 'LICENSE'], $appFiles);
+$files = array_merge(['index.html', 'sw.js', 'manifest.webmanifest', 'LICENSE', 'calc-update.php'], $appFiles);
 sort($files, SORT_STRING);
 if (!is_dir($dist) && !mkdir($dist, 0755, true)) fail('dist/ konnte nicht angelegt werden.');
 $tpl = (string)file_get_contents(__DIR__ . '/installer-template.php');

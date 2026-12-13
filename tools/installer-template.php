@@ -3,9 +3,10 @@
  * Calc – Installer (Version @@VERSION@@)
  *
  * Diese eine Datei enthält die ganze App. Hochladen, im Browser aufrufen, fertig:
- * Sie legt index.html, sw.js, manifest.webmanifest und den Ordner app/ neben sich an und löscht sich danach selbst,
+ * Sie legt index.html, sw.js, manifest.webmanifest, calc-update.php und den Ordner app/ neben sich an und löscht sich danach selbst,
  * ebenso ein Calc-ZIP aus dem Release, falls eines daneben liegt.
- * Calc selbst braucht kein PHP und keine Datenbank. PHP wird nur für diesen Installer gebraucht.
+ * Calc selbst braucht kein PHP und keine Datenbank. Mit PHP hält sich Calc danach über calc-update.php selbst aktuell
+ * (neue Releases von GitHub, geprüft per SHA-256, abschaltbar mit einer Datei .calc-noupdate).
  * Alles, was Nutzer speichern, liegt in ihrem Browser, nicht auf dem Server.
  *
  * Erzeugt von tools/build-release.php, nicht von Hand bearbeiten.
@@ -211,9 +212,10 @@ $caiTitle = $caiOld ? caiT('Calc aktualisieren', 'Update Calc') : caiT('Calc ins
         <li><?php echo caiH(caiT('Gefunden: Calc ', 'Found: Calc ') . $caiOld . caiT('. Es wird auf ', '. It will be updated to ') . CAI_VERSION . caiT(' aktualisiert.', '.')); ?></li>
         <li><?php echo caiH(caiT('Wer Calc schon benutzt, bekommt die neue Version beim nächsten Öffnen. Einstellungen, Verlauf und Streifen bleiben auf den Geräten erhalten.', 'Anyone already using Calc gets the new version the next time they open it. Settings, history and tapes stay on their devices.')); ?></li>
 <?php else: ?>
-        <li><?php echo caiT('Legt <code>index.html</code>, <code>sw.js</code>, <code>manifest.webmanifest</code> und den Ordner <code>app/</code> in diesem Verzeichnis an.', 'Creates <code>index.html</code>, <code>sw.js</code>, <code>manifest.webmanifest</code> and the folder <code>app/</code> in this directory.'); ?></li>
+        <li><?php echo caiT('Legt <code>index.html</code>, <code>sw.js</code>, <code>manifest.webmanifest</code>, <code>calc-update.php</code> und den Ordner <code>app/</code> in diesem Verzeichnis an.', 'Creates <code>index.html</code>, <code>sw.js</code>, <code>manifest.webmanifest</code>, <code>calc-update.php</code> and the folder <code>app/</code> in this directory.'); ?></li>
         <li><?php echo caiH(caiT('Calc braucht danach kein PHP und keine Datenbank. Alles, was jemand speichert, bleibt in seinem Browser.', 'Afterwards Calc needs neither PHP nor a database. Everything anyone saves stays in their own browser.')); ?></li>
 <?php endif; ?>
+        <li><?php echo caiT('Calc hält sich danach selbst aktuell: neue Versionen kommen von GitHub, geprüft per Prüfsumme. Abschalten mit einer leeren Datei <code>.calc-noupdate</code> in diesem Ordner.', 'Calc keeps itself up to date afterwards: new versions come from GitHub, verified by checksum. Turn it off with an empty file <code>.calc-noupdate</code> in this folder.'); ?></li>
 <?php if ($caiPhpIndex): ?>
         <li><?php echo caiT('Achtung: hier liegt auch eine <code>index.php</code>. Viele Server zeigen dann diese statt Calc. Calc ist trotzdem unter <code>index.html</code> erreichbar.', 'Note: there is also an <code>index.php</code> here. Many servers show that one instead of Calc. Calc is still reachable at <code>index.html</code>.'); ?></li>
 <?php endif; ?>
