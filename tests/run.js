@@ -13,7 +13,7 @@ const ROOT = path.resolve(__dirname, '..');
 const ctx = { console, self: {} };
 ctx.self = ctx;
 vm.createContext(ctx);
-for (const f of ['decimal.js', 'format.js', 'engine.js', 'office.js', 'tools.js']) {
+for (const f of ['decimal.js', 'format.js', 'engine.js', 'office.js', 'tools.js', 'extras.js']) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'app/js', f), 'utf8'), ctx, { filename: f });
 }
 const C = ctx.Calc;
@@ -397,6 +397,103 @@ const fx = (o, v) => C.Office.lineValue({ v: v.toPlain ? v.toPlain() : v, dp: o.
     // jede Datei, die index.html lädt, gibt es
     const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
     for (const r of html.matchAll(/(?:src|href)="(app\/[^"]+)"/g)) eq(fs.existsSync(path.join(ROOT, r[1])), true, 'index.html lädt ' + r[1]);
+})();
+
+/* ---------- Extras: Rechenblatt ---------- */
+(function () {
+    const txt = ['Haushalt', 'Miete = 850', 'Strom 92', 'Internet 39,99', 'Essen 4 x 120', 'Kosten = summe', 'Pro Person = Kosten / 2', '', '# Prozente',
+        '19 % von 250', '200 + 10 %', '* 2', '√16 + 2', '1.234,56 + 0,44', '2(3+4)', 'Text ohne Zahl', '10 / 0', 'Strom 92 Gas 40', '2 à 8,50', 'vorher - 1', '0,1 + 0,2'].join('\n');
+    const r = C.sheet.evaluate(txt, { dec: ',' });
+    const v = i => (r.lines[i].v ? r.lines[i].v.toPlain() : r.lines[i].kind);
+    eq(v(0), 'text', 'Blatt: Text ohne Zahl ist Beschriftung');
+    eq(v(1), '850', 'Blatt: Zuweisung');
+    eq(v(3), '39.99', 'Blatt: Komma als Dezimalzeichen');
+    eq(v(4), '480', 'Blatt: x heißt mal');
+    eq(v(5), '1461.99', 'Blatt: summe bis zur Leerzeile');
+    eq(v(6), '730.995', 'Blatt: gemerkter Wert');
+    eq(v(7), 'empty', 'Blatt: Leerzeile');
+    eq(v(8), 'head', 'Blatt: Überschrift');
+    eq(v(9), '47.5', 'Blatt: 19 % von 250');
+    eq(v(10), '220', 'Blatt: 200 + 10 %');
+    eq(v(11), '440', 'Blatt: Rechenzeichen am Anfang nimmt die Zeile davor');
+    eq(v(12), '6', 'Blatt: Wurzelzeichen ohne Klammer');
+    eq(v(13), '1235', 'Blatt: Tausenderpunkt');
+    eq(v(14), '14', 'Blatt: Mal ohne Zeichen vor Klammer');
+    eq(v(15), 'text', 'Blatt: Satz ohne Zahl');
+    eq(v(16), 'err', 'Blatt: durch 0');
+    eq(v(17), '132', 'Blatt: zwei Werte mit Text dazwischen werden addiert');
+    eq(v(18), '17', 'Blatt: à heißt mal');
+    eq(v(19), '16', 'Blatt: vorher');
+    eq(v(20), '0.3', 'Blatt: exakt (0,1 + 0,2)');
+    eq(C.sheet.evaluate('Rent = 1,234.50\nRent * 2', { dec: '.' }).lines[1].v.toPlain(), '2469', 'Blatt: englisches Zahlenformat');
+})();
+
+/* ---------- Extras: Datum & Zeit ---------- */
+(function () {
+    const D = C.dates;
+    eq(D.easter(2027), '2027-03-28', 'Ostern 2027');
+    eq(D.easter(2026), '2026-04-05', 'Ostern 2026');
+    eq(D.holidayName('2027-05-27', 'BY'), 'Fronleichnam', 'Fronleichnam in Bayern');
+    eq(D.holidayName('2027-05-27', 'NI'), null, 'kein Fronleichnam in Niedersachsen');
+    eq(D.holidayName('2026-11-18', 'SN'), 'Buß- und Bettag', 'Buß- und Bettag 2026 in Sachsen');
+    eq(D.holidayName('2027-11-17', 'SN'), 'Buß- und Bettag', 'Buß- und Bettag 2027');
+    eq(D.holidayName('2027-03-08', 'BE'), 'Internationaler Frauentag', 'Frauentag Berlin');
+    eq(D.holidayName('2027-10-31', 'HH'), 'Reformationstag', 'Reformationstag Hamburg');
+    eq(D.workdays('2027-01-01', '2027-01-31', 'BY').days, 19, 'Arbeitstage Januar 2027 Bayern');
+    eq(D.workdays('2027-01-01', '2027-01-31', 'NW').days, 20, 'Arbeitstage Januar 2027 NRW');
+    eq(D.diff('2026-12-13', '2027-01-01'), 19, 'Tage zwischen zwei Daten');
+    eq(D.diff('2027-03-27', '2027-03-29'), 2, 'Sommerzeit macht keinen Tag Unterschied');
+    eq(JSON.stringify(D.ymd('2000-02-29', '2026-12-13')), '{"y":26,"m":9,"d":14}', 'Jahre, Monate, Tage');
+    eq(D.deadline('2027-01-31', 1, 'months'), '2027-02-28', 'Monatsende bleibt im Monat');
+    eq(D.deadline('2026-12-23', 3, 'workdays', 'NW'), '2026-12-29', '3 Arbeitstage über Weihnachten');
+    eq(D.deadline('2027-01-05', -3, 'workdays', 'BY'), '2026-12-30', 'Arbeitstage rückwärts');
+    eq(D.deadline('2026-12-13', 14, 'days'), '2026-12-27', '14 Tage');
+    eq(D.nextWorkday('2026-12-25', 'NW'), '2026-12-28', 'nächster Werktag nach Weihnachten');
+    eq(D.isoWeek('2027-01-01').week + '/' + D.isoWeek('2027-01-01').year, '53/2026', 'KW 1.1.2027');
+    eq(D.isoWeek('2026-12-13').week, 50, 'KW 13.12.2026');
+    eq(D.isoWeek('2024-12-30').week + '/' + D.isoWeek('2024-12-30').year, '1/2025', 'KW 30.12.2024');
+    eq(['7:45', '8,5', '1h 20m', '90 min', '-0:30', 'abc'].map(s => String(D.duration(s, ','))).join(' '), '27900 30600 4800 5400 -1800 null', 'Dauer lesen');
+    eq(D.hm(D.worktime('22:00', '06:15', 1800)), '7:45', 'Arbeitszeit über Mitternacht');
+    eq(D.hm(D.worktime('08:00', '16:30', 1800)), '8:00', 'Arbeitszeit mit Pause');
+})();
+
+/* ---------- Extras: Umrechner ---------- */
+(function () {
+    const U = C.units;
+    eq(U.convert('len', '1', 'mi', 'km').toPlain(), '1.609344', '1 Meile');
+    eq(U.convert('speed', '36', 'km/h', 'm/s').roundSig(12).toPlain(), '10', 'km/h nach m/s');
+    eq(U.convert('temp', '100', '°C', '°F').toPlain(), '212', '100 °C');
+    eq(U.convert('temp', '-40', '°F', '°C').toPlain(), '-40', '−40 °F');
+    eq(U.convert('temp', '0', 'K', '°C').toPlain(), '-273.15', '0 K');
+    let bad = false;
+    try { U.convert('temp', '-300', '°C', 'K'); } catch (e) { bad = true; }
+    eq(bad, true, 'unter dem absoluten Nullpunkt geht nicht');
+    eq(U.convert('data', '1', 'GiB', 'MB').toPlain(), '1073.741824', 'GiB nach MB');
+    eq(U.convert('angle', '180', '°', 'rad').roundSig(15).toPlain(), '3.14159265358979', '180° im Bogenmaß');
+    eq(U.convert('area', '1', 'ha', 'm²').toPlain(), '10000', 'Hektar');
+    eq(U.convertBase('255', 10, 16) + ' ' + U.convertBase('-ff', 16, 2) + ' ' + U.convertBase('12', 2, 10) + ' ' + U.convertBase('123456789012345678901234567890', 10, 16), 'FF -11111111 null 18EE90FF6C373E0EE4E3F0AD2', 'Zahlensysteme');
+    for (const c of U.CATS) for (const u of c.units) if (c.id !== 'temp' && c.id !== 'base') eq(U.factor(u.f).isZero(), false, 'Faktor ' + c.id + ' ' + u.id);
+})();
+
+/* ---------- Extras: Graph ---------- */
+(function () {
+    const P = C.plot;
+    const f = P.compile('x^2 - 2x - 3');
+    eq(f(0) + ' ' + f(3), '-3 0', 'Graph: Term auswerten');
+    eq(P.roots(f, -10, 10).join(' '), '-1 3', 'Graph: Nullstellen');
+    eq(P.extrema(f, -10, 10).map(e => e.kind + e.x + '|' + e.y).join(' '), 'min1|-4', 'Graph: Tiefpunkt');
+    eq(P.roots(P.compile('x²'), -5, 5).join(' '), '0', 'Graph: Berührpunkt');
+    eq(P.roots(P.compile('1/x'), -5, 5).length, 0, 'Graph: Polstelle ist keine Nullstelle');
+    eq(P.roots(P.compile('2x(x-1,5)'), -5, 5).join(' '), '0 1.5', 'Graph: Komma als Dezimalzeichen, Mal ohne Zeichen');
+    eq(P.compile('-x^2')(3), -9, 'Graph: −x² ist −(x²)');
+    eq(P.compile('2^-1')(0), 0.5, 'Graph: negative Hochzahl');
+    eq(P.compile('|x-3|')(1), 2, 'Graph: Betrag');
+    eq(P.compile('3sin(πx/2)')(1), 3, 'Graph: π und sin');
+    eq(P.compile('sin x + 1')(0), 1, 'Graph: sin ohne Klammer');
+    eq(P.extrema(P.compile('tan x'), -5, 5).length, 0, 'Graph: tan hat keine Extrema');
+    let bad = false;
+    try { P.compile('x+?'); } catch (e) { bad = true; }
+    eq(bad, true, 'Graph: Unsinn wird gemeldet');
 })();
 
 console.log((fail ? '\n' : '') + pass + ' Tests bestanden' + (fail ? ', ' + fail + ' fehlgeschlagen' : '') + '.');

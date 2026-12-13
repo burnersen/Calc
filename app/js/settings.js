@@ -160,7 +160,7 @@
             body: h('div', null,
                 h('h3', null, t('Überall')),
                 h('div', { class: 'keys' },
-                    ...row(['Alt', '1'], 'Einfach'), ...row(['Alt', '2'], 'Wissenschaftlich'), ...row(['Alt', '3'], 'Büro'),
+                    ...row(['Alt', '1'], 'Einfach'), ...row(['Alt', '2'], 'Wissenschaftlich'), ...row(['Alt', '3'], 'Büro'), ...row(['Alt', '4'], 'Rechenblatt'), ...row(['Alt', '5'], 'Datum & Zeit'), ...row(['Alt', '6'], 'Umrechner'), ...row(['Alt', '7'], 'Graph'),
                     ...row(['0–9', ',', '.'], 'Ziffern und Komma'), ...row(['+', '−', '*', '/'], 'Rechenzeichen (auch x und :)'),
                     ...row(['Enter', '='], 'Ausrechnen'), ...row(['⌫'], 'Letzte Ziffer löschen'), ...row(['Esc'], 'Alles löschen'),
                     ...row(['%'], 'Prozent'), ...row(['Strg', 'C'], 'Ergebnis kopieren'), ...row(['Strg', 'V'], 'Zahl einfügen'), ...row(['?'], 'Diese Hilfe')),

@@ -23,8 +23,9 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = (process.env.OUT || require('os').tmpdir() + '/calc-geraete') + '/';
 const SHOTS = !!process.env.SHOTS;
 const DEVS = (process.env.DEVS || 'iPhone SE,iPhone 15 Pro Max,Pixel 7,Galaxy S9+,Galaxy Tab S4,iPad Mini,iPad (gen 7),iPad Pro 11,Desktop,Desktop FHD,Laptop').split(',');
-const THEMES = (process.env.THEMES || 'klar,nacht,aurora,schule,retro,papier,kontrast,salbei,sand,lavendel,ozean,graphit,mokka').split(',');
-const MODES = (process.env.MODES || 'basic,sci,office').split(',');
+const THEMES = (process.env.THEMES || 'klar,nacht,aurora,schule,retro,papier,kontrast,salbei,sand,lavendel,ozean,graphit,mokka,klassik,solar,grafik,lcd').split(',');
+const MODES = (process.env.MODES || 'basic,sci,office,sheet,date,units,graph').split(',');
+const EXTRA = ['sheet', 'date', 'units', 'graph'];
 fs.mkdirSync(OUT, { recursive: true });
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
@@ -61,7 +62,7 @@ async function check(page, mode) {
         if (de.scrollWidth > W + 1 || de.scrollHeight > H + 1) out.overflow.push('Seite ' + de.scrollWidth + '×' + de.scrollHeight);
         const view = document.getElementById('v-' + mode);
         const desk = !matchMedia('(pointer: coarse)').matches;
-        for (const el of view.querySelectorAll('.k, .disp, .tape, .chip, .bar button')) {
+        for (const el of view.querySelectorAll('.k, .disp, .tape, .chip, .xv-card, .xv-head, .xg-tools')) {
             const r = el.getBoundingClientRect();
             if (r.width === 0) continue;
             if (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1) out.overflow.push((el.dataset.k || el.className) + ' ' + Math.round(r.right) + '/' + Math.round(r.bottom));
@@ -74,7 +75,21 @@ async function check(page, mode) {
                 if (lb && lb.scrollWidth > lb.clientWidth + 2) out.clipped.push(el.dataset.k);
             }
         }
-        for (const i of document.querySelectorAll('input, textarea, select')) {
+        for (const el of document.querySelectorAll('.bar button')) {
+            const r = el.getBoundingClientRect();
+            if (r.width && (r.left < -1 || r.right > W + 1)) out.overflow.push('Kopfzeile ' + el.className);
+        }
+        // Extras: Ergebnisse im Rechenblatt stehen auf der Höhe ihrer Zeile, der Graph hat eine Zeichenfläche
+        if (mode === 'sheet') {
+            const lines = view.querySelectorAll('.xs-mirror > div'), res = view.querySelectorAll('.xs-r');
+            if (!res.length) out.overflow.push('Rechenblatt ohne Ergebnisse');
+            const r2 = view.querySelector('.xs-mirror > div:nth-child(2)'), first = res[0];
+            if (r2 && first && Math.abs(r2.getBoundingClientRect().top - first.getBoundingClientRect().top) > 1) out.overflow.push('Ergebnis nicht auf Zeilenhöhe');
+            if (!lines.length) out.overflow.push('Spiegel leer');
+        }
+        if (mode === 'graph') { const c = view.querySelector('canvas'); if (!c || c.width < 100 || c.height < 100) out.small.push('Graph ' + (c && c.width + '×' + c.height)); }
+        const extra = ['sheet', 'date', 'units', 'graph'].includes(mode);
+        for (const i of extra ? [] : document.querySelectorAll('input, textarea, select')) {
             const r = i.getBoundingClientRect();
             if (r.width > 0 && r.height > 0) out.input.push(i.outerHTML.slice(0, 60));
         }
@@ -105,6 +120,7 @@ async function check(page, mode) {
                     // etwas eintippen, damit die Anzeige gefüllt ist
                     await page.evaluate(m => {
                         const v = Calc.app.views[m];
+                        if (!v.press) { v.render(); return; }
                         if (m === 'office') { if (!v.o.lines.length) for (const k of '1250+899+S4*3=+T'.replace(/\*/g, '*').split('')) v.press(k === 'S' ? 'S' : k === 'T' ? 'T' : k); }
                         else if (!v.calc.history.length) { for (const k of (m === 'sci' ? ['fn:sin', '3', '0', 'rp', '+', 'fn:sqrt', '2', 'rp', '='] : ['1', '2', '3', '4', '+', '5', '6', '7', '*', '8', '='])) v.press(k); }
                         v.render();

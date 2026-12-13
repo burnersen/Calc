@@ -20,6 +20,10 @@
         { id: 'ozean', name: 'Ozean', d: 'Tiefes Blau mit Türkis', dark: true },
         { id: 'graphit', name: 'Graphit', d: 'Echtes Schwarz, spart Akku', dark: true },
         { id: 'mokka', name: 'Mokka', d: 'Warmes Dunkelbraun, Streifen wie Papier', dark: true },
+        { id: 'klassik', name: 'Schulklassiker', d: 'Schieferblau mit weißen Tasten', dark: false },
+        { id: 'solar', name: 'Solar', d: 'Dunkles Gehäuse, Solarzelle, gelbe Zweitfunktion', dark: true },
+        { id: 'grafik', name: 'Grafikrechner', d: 'Schwarz mit hellem Farbdisplay', dark: true },
+        { id: 'lcd', name: 'Achtziger', d: 'Silbernes Alu und Segmentziffern', dark: false },
     ];
     const byId = id => THEMES.find(x => x.id === id);
 

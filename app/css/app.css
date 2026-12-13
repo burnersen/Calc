@@ -34,7 +34,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 /* ---------- Kopfzeile: Modus-Umschalter und Knöpfe ---------- */
 .bar { display: flex; align-items: center; gap: 6px; padding: 8px 10px 6px; min-height: 54px; position: relative; z-index: 5; }
 .seg {
-    flex: 1 1 auto; min-width: 0; max-width: 440px; margin: 0 auto; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: relative;
+    flex: 1 1 auto; min-width: 0; max-width: 540px; margin: 0 auto; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: relative;
     padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--fn-bg) 80%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fn-fg) 8%, transparent);
 }
@@ -45,7 +45,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 }
 .seg button[aria-selected="true"] { color: var(--acc-fg); opacity: 1; }
 .seg .thumb {
-    position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 999px;
+    position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 4); border-radius: 999px;
     background: var(--acc); box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--acc) 60%, transparent);
     transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .32s cubic-bezier(.3, 1.3, .5, 1);
 }
@@ -97,7 +97,7 @@ dialog .sh-head .ib:focus-visible { outline-color: transparent; box-shadow: 0 0 
 
 @media (min-width: 700px) and (min-height: 700px) {
     .bar { min-height: 66px; padding: 10px 16px 8px; }
-    .seg { max-width: 600px; }
+    .seg { max-width: 680px; }
     .seg button { font-size: 16px; padding: 10px 8px; }
     .bar .ib { width: 48px; height: 48px; }
     .bar svg.i { width: 26px; height: 26px; }
@@ -324,7 +324,7 @@ dialog .sh-head .ib:focus-visible { outline-color: transparent; box-shadow: 0 0 
     font: 500 calc(15px * var(--tape-size, 1))/1.55 var(--tape-font); font-variant-numeric: tabular-nums;
     user-select: text; -webkit-user-select: text;
 }
-[data-theme="papier"] .tape-list, [data-theme="schule"] .tape-list {
+[data-theme="papier"] .tape-list, [data-theme="schule"] .tape-list, [data-theme="klassik"] .tape-list, [data-theme="lcd"] .tape-list {
     background-image: repeating-linear-gradient(180deg, transparent 0 calc(1.55em - 1px), color-mix(in srgb, var(--tape-ink) 6%, transparent) calc(1.55em - 1px) 1.55em);
     background-position: 0 10px; background-attachment: local;
 }
@@ -562,3 +562,141 @@ kbd { display: inline-block; min-width: 1.8em; padding: 2px 6px; border-radius: 
 .tool-hint, .tool-err { margin: 8px 0; font-size: 14px; color: var(--muted); }
 .tool-err { color: var(--danger); }
 @media (max-width: 420px) { .tf-in { flex-basis: 170px; } }
+
+/* ---------- Schulrechner-Designs (Schulklassiker, Solar, Grafikrechner, Achtziger) ----------
+   Wie Schulrechner und Retro: Typenschild über der Anzeige, Zweitbelegung über der Taste, Kopfzeile auf dem Gehäuse. */
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .bar .ib { color: var(--alt); }
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .seg button[aria-selected="true"] { color: var(--acc-fg); }
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .deco { display: flex; }
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .fnpad .k { --face-inset: 30% 5% 0 5%; --face-top: 30%; }
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .fnpad .k .alt { height: 30%; font-size: .62em; align-items: flex-end; padding-bottom: 2px; }
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .fnpad .k.has-alt .lb { top: 30%; }
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .sci .main .k { --face-inset: 20% 3% 0 3%; --face-top: 20%; }
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .sci .main .k .alt { height: 20%; font-size: .5em; align-items: flex-end; padding-bottom: 1px; }
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .sci .main .k.has-alt .lb { top: 20%; }
+@container stage (max-height: 430px) and (min-aspect-ratio: 1/1) {
+    :is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .fnpad .k { --face-inset: 24% 5% 0 5%; --face-top: 24%; }
+    :is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .fnpad .k .alt { height: 24%; }
+    :is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .fnpad .k.has-alt .lb { top: 24%; }
+}
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .ind { font-family: 'JetBrains Mono', monospace; letter-spacing: .02em; font-weight: 600; }
+:is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .k.num { font-weight: 600; }
+[data-theme="klassik"] .fnpad .k { --radius-key: 6px; }
+[data-theme="solar"] .fnpad .k { --radius-key: 999px; }
+[data-theme="klassik"] .deco .brand { color: #e8eef6; }
+[data-theme="solar"] .deco .brand { color: #d7dce5; }
+[data-theme="solar"] .deco .brand b { font-style: italic; letter-spacing: .1em; }
+[data-theme="grafik"] .deco .solar { display: none; }
+[data-theme="grafik"] .deco .brand { color: #eef1f5; }
+[data-theme="grafik"] .deco .brand b { letter-spacing: .08em; }
+[data-theme="grafik"] .deco::after { content: ''; flex: 0 0 46px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #6cb4ff, #7be0a5); opacity: .85; }
+[data-theme="lcd"] .deco .brand { color: #3b342e; }
+[data-theme="lcd"] .deco .brand b { font: italic 800 16px/1 Georgia, 'Times New Roman', serif; letter-spacing: .05em; }
+[data-theme="lcd"] .deco .solar { background: #2a2622; }
+[data-theme="solar"], [data-theme="grafik"] { --hover-b: 1.18; --down-b: 1.25; }
+@media (pointer: fine) and (min-width: 760px) and (min-height: 560px) {
+    :is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .bar .ib { color: var(--text); }
+    :is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .seg { background: var(--body); }
+}
+
+/* ---------- Extras: Rechenblatt, Datum & Zeit, Umrechner, Graph ----------
+   Der vierte Knopf im Umschalter öffnet die Auswahl. Jede Ansicht ist eine Karte in den Farben der Fenster (--card, --text),
+   damit Schrift auf jedem Design lesbar bleibt. Hochkant untereinander, quer und am Rechner nebeneinander, wo es passt. */
+.seg .xtra { display: flex; align-items: center; justify-content: center; gap: 1px; }
+.seg .xtra > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.seg .xtra svg.i { width: 14px; height: 14px; flex: none; margin-right: -2px; opacity: .8; }
+.calc.xv { display: flex; flex-direction: column; gap: 8px; font-family: var(--ui-font); color: var(--text); }
+.xv-head { display: flex; align-items: center; gap: 4px; min-height: 44px; flex: none; }
+.xv-head h2 { flex: 1; margin: 0 6px; font-size: 18px; font-weight: 700; color: var(--alt, var(--text)); }
+.xv-head .ib { color: var(--alt, var(--fn-fg)); }
+.xv-card { background: var(--card); color: var(--text); border-radius: 18px; box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 8px 30px -12px rgba(0, 0, 0, .3); min-height: 0; }
+.xv-pad { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px 18px; -webkit-user-select: text; user-select: text; }
+.xv-date .xv-pad, .xv-units .xv-pad { width: 100%; max-width: 720px; margin: 0 auto; }
+.xv-date .xv-head, .xv-units .xv-head { width: 100%; max-width: 720px; margin: 0 auto; }
+.xv select.field { appearance: none; -webkit-appearance: none; padding-right: 30px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+.xv .to-row { width: 100%; text-align: left; background: none; border-left: 0; border-right: 0; border-top: 0; color: inherit; font: inherit; }
+button.to-row { cursor: pointer; }
+.xv .chips { justify-content: flex-start; margin: 4px 0 6px; }
+
+/* Rechenblatt: Textfeld und Ergebnisspalte liegen übereinander, ein unsichtbarer Spiegel misst die Zeilen (auch umbrochene) */
+.xs-title { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--alt, var(--text)); font: 700 18px/1.2 var(--ui-font); padding: 8px 6px; }
+.xs-title::placeholder { color: var(--alt, var(--text)); opacity: .75; }
+.xs-card { flex: 1 1 auto; display: flex; flex-direction: column; overflow: hidden; width: 100%; max-width: 980px; margin: 0 auto; }
+.xv-sheet .xv-head { width: 100%; max-width: 980px; margin: 0 auto; }
+.xs-scroll { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.xs-wrap { position: relative; --rw: clamp(96px, 38%, 260px); min-height: 100%; }
+.xs-mirror, .xs-text { font: 17px/1.65 var(--ui-font); padding: 14px calc(var(--rw) + 18px) 40px 16px; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; letter-spacing: normal; }
+.xs-mirror { visibility: hidden; min-height: 100%; }
+.xs-text { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; margin: 0; resize: none; overflow: hidden; background:
+    linear-gradient(90deg, transparent calc(100% - var(--rw) - 10px), color-mix(in srgb, var(--text) 4%, transparent) calc(100% - var(--rw) - 10px));
+    color: var(--text); outline: none; -webkit-user-select: text; user-select: text; caret-color: var(--acc); }
+.xs-text::placeholder { color: var(--muted); }
+.xs-res { position: absolute; top: 0; right: 10px; width: var(--rw); bottom: 0; pointer-events: none; }
+.xs-r { position: absolute; right: 0; max-width: 100%; display: flex; align-items: center; justify-content: flex-end; padding: 0 6px; border: 0; border-radius: 8px; background: none;
+    font: 600 17px/1 var(--ui-font); font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; pointer-events: auto; }
+.xs-r:hover { background: color-mix(in srgb, var(--acc) 14%, transparent); }
+.xs-r.sum { color: var(--text); font-weight: 800; box-shadow: inset 0 2px 0 var(--text); border-radius: 0; }
+.xs-r.err { color: var(--muted); font-weight: 400; cursor: help; }
+.xs-foot { flex: none; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 18px calc(12px + 0px); border: 0; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--acc) 8%, var(--card)); color: var(--text); font: 600 15px/1.2 var(--ui-font); cursor: pointer; }
+.xs-foot b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.xs-h { text-align: left !important; }
+.xs-h .hr { display: block; font-weight: 700; }
+.xs-h .ht { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.xv code { font: 600 14px/1.3 var(--tape-font); white-space: nowrap; }
+@media (max-width: 420px) { .xs-wrap { --rw: clamp(86px, 32%, 170px); } .xs-mirror, .xs-text { padding-left: 12px; } }
+
+/* Datum & Zeit */
+.xd-hours { font: 16px/1.5 var(--tape-font); min-height: 150px; resize: vertical; margin: 4px 0 8px; }
+.xv-date input[type=date], .xv-date input[type=time] { min-height: 44px; text-align: right; }
+
+/* Umrechner */
+.xu-cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; margin: 0 -16px 8px; padding-left: 16px; padding-right: 16px; }
+.xu-cats::-webkit-scrollbar { display: none; }
+.xu-cats button { flex: none; }
+.xu-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 8px; margin-bottom: 8px; }
+.xu-in .xu-val { font-size: 20px; text-align: right; font-variant-numeric: tabular-nums; }
+.xu-row { display: flex; align-items: stretch; border-bottom: 1px dashed color-mix(in srgb, var(--text) 15%, transparent); }
+.xu-row:last-child { border-bottom: 0; }
+.xu-row.xu-cur { background: color-mix(in srgb, var(--acc) 10%, transparent); border-radius: 10px; }
+.xu-row button { border: 0; background: none; color: var(--text); cursor: pointer; padding: 11px 8px; font: 15px/1.3 var(--ui-font); }
+.xu-name { flex: 1 1 auto; text-align: left; display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.xu-name small { color: var(--muted); }
+button.xu-val { flex: 0 1 auto; text-align: right; font-weight: 700 !important; font-size: 17px !important; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; max-width: 60%; }
+.xu-row button:hover { background: color-mix(in srgb, var(--text) 5%, transparent); border-radius: 10px; }
+
+/* Graph: hochkant Zeichnung oben, Funktionen darunter; quer und breit nebeneinander */
+.calc.xv-graph { display: grid; grid-template-rows: minmax(200px, 1.25fr) minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+@container stage (min-aspect-ratio: 11/10) { .calc.xv-graph { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); } }
+.xg-plotcard { overflow: hidden; position: relative; }
+.xg-plot { position: absolute; inset: 0; }
+.xg-canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+.xg-tools { position: absolute; top: 6px; right: 6px; display: flex; gap: 2px; padding: 2px; border-radius: 12px; background: color-mix(in srgb, var(--card) 85%, transparent); box-shadow: 0 0 0 1px var(--line); }
+.xg-tools .ib { color: var(--text); width: 38px; height: 38px; }
+.xg-tip { position: absolute; padding: 5px 9px; border-radius: 8px; background: var(--card); color: var(--text); box-shadow: 0 0 0 2px var(--c, var(--text)), 0 6px 18px rgba(0, 0, 0, .25); font: 600 13.5px/1.2 var(--ui-font); white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
+.xg-side { overflow-y: auto; overscroll-behavior: contain; padding: 10px 14px 14px; }
+.xg-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 8px; margin-bottom: 6px; }
+.xg-row label { font: 600 15px/1 var(--ui-font); white-space: nowrap; }
+.xg-in { font-family: var(--tape-font); padding: 9px 11px; }
+.xg-err { grid-column: 3; color: var(--danger); font-size: 12.5px; margin-top: -4px; }
+.xg-err:empty { display: none; }
+.xg-dot { width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--c); background: var(--c); cursor: pointer; padding: 0; }
+.xg-dot[aria-pressed="false"] { background: transparent; opacity: .55; }
+.xg-grp h3 { margin: 12px 0 6px; font-size: 13px; letter-spacing: .02em; font-family: var(--tape-font); overflow-wrap: anywhere; }
+.xg-pts { display: flex; flex-wrap: wrap; gap: 6px; }
+.xg-pt { border: 0; cursor: pointer; padding: 7px 10px; border-radius: 9px; font: 600 13px/1.2 var(--ui-font); font-variant-numeric: tabular-nums; color: var(--text);
+    background: color-mix(in srgb, var(--text) 6%, transparent); box-shadow: inset 3px 0 0 var(--c, var(--text)); }
+.xg-pts small { color: var(--muted); }
+.xg-table table { width: 100%; border-collapse: collapse; font: 14.5px/1.3 var(--tape-font); font-variant-numeric: tabular-nums; margin-top: 8px; }
+.xg-table th, .xg-table td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.xg-table th { position: sticky; top: -14px; background: var(--card); color: var(--muted); }
+
+/* Am Rechner (Maus) liegen die Extras auf dem Gerät wie die Rechner: Kopf in Schriftfarbe statt Zweitfarbe */
+@media (pointer: fine) and (min-width: 760px) and (min-height: 560px) {
+    .xv-head h2, .xs-title, .xs-title::placeholder, .xv-head .ib { color: var(--text); }
+    .calc.xv { background: transparent; box-shadow: none; padding: 0 0 4px; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (min-width: 700px) { .xu-cats { flex-wrap: wrap; overflow: visible; } }
+/* Schulrechner-Designs: Zweitbelegung braucht Platz, also wie beim Schulrechner mehr Höhe fürs Funktionsfeld */
+@container stage (min-aspect-ratio: 1/1000) { :is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .calc.sci:not(.wide) { grid-template-rows: auto minmax(96px, 1.1fr) minmax(0, 2.9fr) minmax(0, 2.8fr); } }
+@container stage (min-aspect-ratio: 11/10) { :is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .calc.sci:not(.wide) { grid-template-rows: auto minmax(0, .9fr) minmax(0, 2.6fr); } }
+@container stage (max-height: 430px) and (min-aspect-ratio: 1/1) { :is([data-theme="klassik"], [data-theme="solar"], [data-theme="grafik"], [data-theme="lcd"]) .calc.sci:not(.wide) { grid-template-rows: minmax(82px, .8fr) minmax(0, 2.8fr); } }
