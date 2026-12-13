@@ -5,16 +5,15 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--body-solid, var(--bg)); }
-/* Installierte App: randlos wie die Laufschrift von LED. Der Rechner ist eine feste Ebene mit voller Bildschirmhöhe,
-   html und body bleiben so hoch wie das Fenster, damit sich die Seite nie schieben lässt (das flackerte in 1.1.0).
-   --app-h setzt app.js nur, wenn iOS trotzdem zu kurz bleibt. Fenster und ihr Schleier reichen bis ganz unten:
-   bottom ist dann negativ um genau das, was fehlt (100 % = gemeldete Höhe). */
-@media (display-mode: standalone), (display-mode: fullscreen) {
-    #app { bottom: auto; height: 100vh; height: var(--app-h, 100lvh); }
-    dialog.sheet, dialog.sheet::backdrop { bottom: calc(100% - var(--app-h, 100lvh)); }
-}
-html.fullh #app { bottom: auto; height: var(--app-h); }
-html.fullh dialog.sheet, html.fullh dialog.sheet::backdrop { bottom: calc(100% - var(--app-h)); }
+/* Installierte App auf iOS 26: randlos wie die Laufschrift von LED.
+   WebKit-Bug 301108: Mit viewport-fit=cover und schwarz-durchsichtiger Statusleiste ist das Fenster der App um die
+   Statusleiste zu kurz, solange die Seite kürzer als der Bildschirm ist, und WebKit malt feste Ebenen nur bis zu dieser
+   kurzen Kante (so wurde in 1.1.1 die unterste Tastenreihe abgeschnitten). Ist html mindestens bildschirmhoch, meldet
+   iOS das volle Fenster und #app (fixed, inset 0) reicht von selbst bis ganz unten. min() deckelt bei undurchsichtiger
+   Statusleiste (Abstand oben 0), sonst ließe sich die Seite um die Statusleiste schieben. overflow bleibt hidden.
+   Bewährter Workaround aus frappe-ui (PR 1289). */
+@media (display-mode: standalone) { html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top))); } }
+html.standalone { min-height: min(100lvh, calc(100% + env(safe-area-inset-top))); }
 body {
     background: var(--bg-paint, var(--bg)); color: var(--text);
     font: 16px/1.4 var(--ui-font); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
