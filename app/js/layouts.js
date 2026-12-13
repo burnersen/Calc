@@ -45,7 +45,7 @@
                     k('lp', '(', 'fn', { n: 'Klammer auf' }),
                     k('rp', ')', 'fn', { n: 'Klammer zu' }),
 
-                    k('neg', '(−)', 'fn', { n: 'Vorzeichen minus', a: k('fn:abs', 'Abs', 'fn', { n: 'Betrag' }) }),
+                    k('neg', '(−)', 'fn', { n: 'Vorzeichen minus', a: k('fn:abs', 'Abs', 'fn', { n: 'Betrag (abs)' }) }),
                     k('pct', '%', 'fn', { n: 'Prozent', a: k('mod', 'mod', 'fn', { n: 'Rest' }) }),
                     k('nCr', 'nCr', 'fn', { n: 'Kombinationen', a: k('nPr', 'nPr', 'fn', { n: 'Variationen' }) }),
                     k('dms', '°′″', 'fn', { n: 'Grad Minuten Sekunden', a: k('rand', 'Ran#', 'fn', { n: 'Zufallszahl' }) }),

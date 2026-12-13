@@ -15,56 +15,75 @@ Calc ist eine Web-App zum Installieren (PWA). Einmal geöffnet, liegt alles auf 
 `calc-install.php` hochladen, im Browser öffnen, fertig. Oder das ZIP entpacken und hochladen, das läuft auf jedem Webspace, auch ganz ohne PHP.
 
 <p align="center">
-  <img src="docs/de/einfach.png" alt="Einfacher Modus im Design Klar: große Anzeige, darunter die Tasten" width="250">
+  <img src="docs/de/einfach.png" alt="Einfacher Modus im Design Schulklassiker: LCD-Anzeige, plastische Tasten" width="250">
   <img src="docs/de/wissenschaftlich.png" alt="Wissenschaftlicher Modus im Design Schulrechner: grünliche LCD-Anzeige mit 7-Segment-Ziffern, Zweitbelegung goldgelb über den Tasten" width="250">
   <img src="docs/de/buero.png" alt="Büro-Modus im Design Papier: oben der Papierstreifen mit Notizen, darunter Anzeige und große Tasten" width="250">
 </p>
 
+<h3 align="center">Neu in 1.3.0</h3>
+
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/de/nacht.png" alt="Wissenschaftlich im Design Nacht" width="230"><br><sub>Nacht: tiefes Dunkel mit Bernstein</sub></td>
-    <td align="center" width="33%"><img src="docs/de/aurora.png" alt="Einfach im Design Aurora mit Glas-Tasten" width="230"><br><sub>Aurora: Nordlicht hinter Glas</sub></td>
-    <td align="center" width="33%"><img src="docs/de/retro.png" alt="Einfach im Design Retro mit leuchtenden Ziffern" width="230"><br><sub>Retro: Leuchtziffern im Holzgehäuse</sub></td>
+    <td align="center" width="33%"><img src="docs/de/waehrung.png" alt="Währungsrechner: 250 Euro in alle Währungen, Kurse der EZB mit Datum" width="230"><br><sub>Währungen mit EZB-Kursen</sub></td>
+    <td align="center" width="33%"><img src="docs/de/waehrung-buero.png" alt="Büro-Werkzeug Währung mit Knopf für den aktuellen EZB-Kurs" width="230"><br><sub>EZB-Kurs mit einem Tipp im Büro</sub></td>
+    <td align="center" width="33%"><img src="docs/de/regler.png" alt="Farbmischer beim Ziehen am Farbton-Regler: das Fenster ist weg, die Gleich-Taste färbt sich live" width="230"><br><sub>Beim Ziehen siehst du den Rechner</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/de/kontrast.png" alt="Büro im Design Kontrast: Schwarz, Weiß, Signalgelb" width="230"><br><sub>Kontrast: maximal lesbar</sub></td>
-    <td align="center"><img src="docs/de/designs.png" alt="Design aussuchen, mit Vorschau jedes Designs" width="230"><br><sub>Design aussuchen</sub></td>
-    <td align="center"><img src="docs/de/farbmischer.png" alt="Farbmischer mit Kontrastanzeige für jede Tastenfarbe" width="230"><br><sub>Farbmischer mit Kontrast-Prüfung</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/de/streifen.png" alt="Eine Zeile auf dem Streifen antippen: Notiz, Wert korrigieren, in die Anzeige holen, löschen" width="230"><br><sub>Streifen: Zeile antippen</sub></td>
-    <td align="center" colspan="2"><img src="docs/de/quer.png" alt="Schulrechner im Querformat: Funktionen links, Zahlen rechts" width="460"><br><sub>Im Querformat liegen die Tasten nebeneinander</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/de/werkzeuge.png" alt="Büro-Werkzeuge im Design Sand: Skonto mit Zahlungszielen" width="230"><br><sub>Neu: Büro-Werkzeuge (MwSt, Skonto …)</sub></td>
-    <td align="center"><img src="docs/de/salbei.png" alt="Einfach im Design Salbei" width="230"><br><sub>Neu: Salbei, ruhiges Grün</sub></td>
-    <td align="center"><img src="docs/de/mokka.png" alt="Büro im Design Mokka mit hellem Papierstreifen" width="230"><br><sub>Neu: Mokka, Streifen wie Papier</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/de/ozean.png" alt="Wissenschaftlich im Design Ozean" width="230"><br><sub>Neu: Ozean, Blau mit Türkis</sub></td>
-    <td align="center"><img src="docs/de/lavendel.png" alt="Einfach im Design Lavendel mit runden Tasten" width="230"><br><sub>Neu: Lavendel</sub></td>
-    <td align="center"><img src="docs/de/graphit.png" alt="Einfach im Design Graphit, echtes Schwarz" width="230"><br><sub>Neu: Graphit, echtes Schwarz</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/de/rechenblatt.png" alt="Rechenblatt: Zeilen mit Text und Zahlen, rechts die Ergebnisse, unten die Summe" width="230"><br><sub>Neu in 1.2.0: Rechenblatt</sub></td>
-    <td align="center"><img src="docs/de/datum.png" alt="Datum und Zeit: Abstand zweier Daten, Arbeitstage ohne Feiertage" width="230"><br><sub>Neu: Datum & Zeit mit Arbeitstagen</sub></td>
-    <td align="center"><img src="docs/de/graph.png" alt="Graph mit Parabel und Sinus, Tiefpunkt markiert" width="230"><br><sub>Neu: Graph mit Nullstellen und Extrema</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/de/umrechner.png" alt="Umrechner im Design Ozean: alle Längeneinheiten auf einen Blick" width="230"><br><sub>Neu: Umrechner</sub></td>
-    <td align="center"><img src="docs/de/klassik.png" alt="Wissenschaftlich im Design Schulklassiker, schieferblau mit weißen Tasten" width="230"><br><sub>Neu: Schulklassiker</sub></td>
-    <td align="center"><img src="docs/de/achtziger.png" alt="Büro im Design Achtziger: Alu-Gehäuse, Segmentziffern" width="230"><br><sub>Neu: Achtziger</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/de/waehrung.png" alt="Währungsrechner im Design Schulklassiker: 250 Euro in alle Währungen, Kurse der EZB mit Datum" width="230"><br><sub>Neu in 1.3.0: Währungen mit EZB-Kursen</sub></td>
-    <td align="center"><img src="docs/de/hintergrund.png" alt="Einfach im Design Nacht mit eigenem Hintergrundbild als Gehäuse" width="230"><br><sub>Neu: eigenes Hintergrundbild</sub></td>
-    <td align="center"><img src="docs/de/farbmischer.png" alt="Farbmischer mit Reglern für Farbton, Sättigung und Helligkeit" width="230"><br><sub>Neu: Farbmischer mit Reglern</sub></td>
+    <td align="center"><img src="docs/de/hintergrund.png" alt="Einfach im Design Nacht mit eigenem Hintergrundbild als Gehäuse" width="230"><br><sub>Eigenes Hintergrundbild</sub></td>
+    <td align="center"><img src="docs/de/farbmischer.png" alt="Farbmischer mit Reglern für Farbton, Sättigung und Helligkeit, Farbwähler und Farbverlauf-Schalter" width="230"><br><sub>Farbmischer mit Reglern</sub></td>
+    <td align="center"><img src="docs/de/quer-einfach.png" alt="Einfach im Querformat am Handy: lange Zahl passt ganz in die Anzeige" width="230"><br><sub>Quer passt jede Zahl</sub></td>
   </tr>
 </table>
 
+<h3 align="center">Designs</h3>
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/de/klassik.png" alt="Wissenschaftlich im Design Schulklassiker, schieferblau mit weißen Tasten" width="230"><br><sub>Schulklassiker (Start-Design)</sub></td>
+    <td align="center" width="33%"><img src="docs/de/solar.png" alt="Wissenschaftlich im Design Solar mit Solarzelle" width="230"><br><sub>Solar</sub></td>
+    <td align="center" width="33%"><img src="docs/de/grafik.png" alt="Einfach im Design Grafikrechner" width="230"><br><sub>Grafikrechner</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/de/achtziger.png" alt="Büro im Design Achtziger: Alu-Gehäuse, Segmentziffern" width="230"><br><sub>Achtziger</sub></td>
+    <td align="center"><img src="docs/de/nacht.png" alt="Wissenschaftlich im Design Nacht" width="230"><br><sub>Nacht: tiefes Dunkel mit Bernstein</sub></td>
+    <td align="center"><img src="docs/de/aurora.png" alt="Einfach im Design Aurora mit Glas-Tasten" width="230"><br><sub>Aurora: Nordlicht hinter Glas</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/de/retro.png" alt="Einfach im Design Retro mit leuchtenden Ziffern" width="230"><br><sub>Retro: Leuchtziffern im Holzgehäuse</sub></td>
+    <td align="center"><img src="docs/de/kontrast.png" alt="Büro im Design Kontrast: Schwarz, Weiß, Signalgelb" width="230"><br><sub>Kontrast: maximal lesbar</sub></td>
+    <td align="center"><img src="docs/de/ozean.png" alt="Wissenschaftlich im Design Ozean" width="230"><br><sub>Ozean: Blau mit Türkis</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/de/salbei.png" alt="Einfach im Design Salbei" width="230"><br><sub>Salbei: ruhiges Grün</sub></td>
+    <td align="center"><img src="docs/de/mokka.png" alt="Büro im Design Mokka mit hellem Papierstreifen" width="230"><br><sub>Mokka: Streifen wie Papier</sub></td>
+    <td align="center"><img src="docs/de/lavendel.png" alt="Einfach im Design Lavendel mit runden Tasten" width="230"><br><sub>Lavendel</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/de/graphit.png" alt="Einfach im Design Graphit, echtes Schwarz" width="230"><br><sub>Graphit: echtes Schwarz</sub></td>
+    <td align="center"><img src="docs/de/designs.png" alt="Design aussuchen, mit Vorschau jedes Designs" width="230"><br><sub>Design aussuchen</sub></td>
+  </tr>
+</table>
+
+<h3 align="center">Extras und Büro</h3>
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/de/rechenblatt.png" alt="Rechenblatt: Zeilen mit Text und Zahlen, rechts die Ergebnisse, unten die Summe" width="230"><br><sub>Rechenblatt</sub></td>
+    <td align="center" width="33%"><img src="docs/de/datum.png" alt="Datum und Zeit: Abstand zweier Daten, Arbeitstage ohne Feiertage" width="230"><br><sub>Datum & Zeit mit Arbeitstagen</sub></td>
+    <td align="center" width="33%"><img src="docs/de/graph.png" alt="Graph mit Parabel und Sinus, Tiefpunkt markiert" width="230"><br><sub>Graph mit Nullstellen und Extrema</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/de/umrechner.png" alt="Umrechner im Design Ozean: alle Längeneinheiten auf einen Blick" width="230"><br><sub>Umrechner für Einheiten</sub></td>
+    <td align="center"><img src="docs/de/werkzeuge.png" alt="Büro-Werkzeuge im Design Sand: Skonto mit Zahlungszielen" width="230"><br><sub>Büro-Werkzeuge (MwSt, Skonto …)</sub></td>
+    <td align="center"><img src="docs/de/streifen.png" alt="Eine Zeile auf dem Streifen antippen: Notiz, Wert korrigieren, in die Anzeige holen, löschen" width="230"><br><sub>Streifen: Zeile antippen</sub></td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/de/quer.png" alt="Schulrechner im Querformat: Funktionen links, Zahlen rechts" width="620"><br><sub>Im Querformat liegen die Tasten nebeneinander</sub></p>
+
 <p align="center"><img src="docs/de/computer.png" alt="Büro-Modus am Computer: Papierstreifen links, Tischrechner rechts" width="820"><br><sub>Am Computer: Streifen links, Tischrechner rechts, alles per Tastatur bedienbar</sub></p>
 
-<sub>Screenshots von Version 1.3.0. Die Rechnungen sind erfunden.</sub>
+<sub>Screenshots von Version 1.3.1. Die Rechnungen sind erfunden.</sub>
 
 > 💜 **Gefällt dir Calc?** Ein ⭐ auf GitHub ist die einfachste Art, mir das zu sagen. Oder [erzähl mir, wofür du es nutzt](../../issues/new), ich lese jede Nachricht. Danke, dass du da bist!
 
@@ -178,9 +197,8 @@ Bis zu drei Funktionen, geschrieben wie im Heft: `x^2 - 2x - 3`, `2x(x-1,5)`, `s
   - **Retro:** grün leuchtende Ziffern hinter schwarzem Glas, Tasten in Creme, Rostorange und Senf
   - **Papier:** warmes Büro, Tinte und Farbband, der Streifen mit Linien
   - **Kontrast:** Schwarz, Weiß und Signalgelb, für beste Lesbarkeit
-  - **Salbei**, **Sand**, **Lavendel**, **Ozean**, **Graphit** (echtes Schwarz) und **Mokka** seit 1.1.0
-  - Seit 1.2.0 vier Designs im Stil bekannter Schulrechner, alle eigene Gestaltungen ohne Marken: **Schulklassiker** (schieferblau, weiße Tasten, hellblaue Zweitbelegung), **Solar** (dunkles Gehäuse mit Solarzelle, gelbe Zweitbelegung), **Grafikrechner** (schwarz mit hellem Display) und **Achtziger** (Alu-Gehäuse, Segmentziffern)
-- **Schulklassiker** ist seit 1.3.0 das Design beim ersten Start.
+  - **Salbei**, **Sand**, **Lavendel**, **Ozean**, **Graphit** (echtes Schwarz) und **Mokka**: ruhige Farben für jeden Tag
+  - Vier Designs im Stil bekannter Schulrechner, alle eigene Gestaltungen ohne Marken: **Schulklassiker** (schieferblau, weiße Tasten, hellblaue Zweitbelegung, das Design beim ersten Start), **Solar** (dunkles Gehäuse mit Solarzelle, gelbe Zweitbelegung), **Grafikrechner** (schwarz mit hellem Display) und **Achtziger** (Alu-Gehäuse, Segmentziffern)
 - **Plastische Tasten:** jede Taste bekommt einen leichten Farbverlauf im eigenen Farbton, so wirkt sie wie gewölbt, die Lesbarkeit bleibt dabei erhalten. Abschaltbar in den Einstellungen („Tasten plastisch“) und im Farbmischer für jede Fläche einzeln (Ziffern, Rechenzeichen, Funktionen, Gleich, Löschen, Anzeige …).
 - **Eigenes Hintergrundbild:** unter Design ein Foto wählen, es wird zum Gehäuse hinter Anzeige und Tasten. Die Tasten behalten die Farben des Designs, ein Schleier in Gehäusefarbe (Regler) macht das Bild ruhiger. Das Bild wird auf Bildschirmgröße verkleinert und bleibt nur auf dem Gerät.
 - **Wie das Gerät:** wechselt mit der Hell/Dunkel-Einstellung des Geräts zwischen deinem Tag- und deinem Nacht-Favoriten.
@@ -195,7 +213,7 @@ Bis zu drei Funktionen, geschrieben wie im Heft: `x^2 - 2x - 3`, `2x(x-1,5)`, `s
 - **Anzeige:** darüber wischen löscht die letzte Ziffer, lange drücken zum Kopieren und Einfügen, doppelt tippen kopiert.
 - **Zahlenformat** 1.234,5 oder 1,234.5 oder 1 234,5 oder 1’234.5, Tausenderpunkte abschaltbar.
 - **Bildschirm anlassen**, solange Calc offen ist (abschaltbar).
-- **Passt sich jedem Bildschirm an**, vom kleinen iPhone bis zum 4K-Monitor, hoch und quer, auch in Split View am iPad. Ein automatischer Test prüft jede Gerätegröße in jedem Design.
+- **Passt sich jedem Bildschirm an**, vom kleinen iPhone bis zum 4K-Monitor, hoch und quer, auch in Split View am iPad. Lange Zahlen werden so weit verkleinert, dass sie immer ganz in die Anzeige passen, auch quer am Handy. Ein automatischer Test prüft jede Gerätegröße in jedem Design.
 
 **Am Computer** geht alles mit der Tastatur, die gedrückte Taste leuchtet auf dem Bildschirm mit auf. <kbd>?</kbd> zeigt alle Kürzel.
 
@@ -220,7 +238,7 @@ Bis zu drei Funktionen, geschrieben wie im Heft: `x^2 - 2x - 3`, `2x(x-1,5)`, `s
 - **Installieren:** am Handy über „Zum Home-Bildschirm“ (iPhone, iPad: Teilen-Knopf) oder „App installieren“ (Android), am Computer über das Symbol in der Adresszeile (Chrome, Edge) oder „Zum Dock hinzufügen“ (Safari am Mac). Calc hat dann ein eigenes Symbol und ein eigenes Fenster. Lange auf das Symbol drücken bietet die drei Modi direkt an. In den Einstellungen steht eine Anleitung passend zum Gerät.
 - **Randlos wie eine echte App:** installiert füllt Calc den ganzen Bildschirm, der Hintergrund läuft bis unter die Statusleiste und bis ganz nach unten. Im Querformat blenden iPhone und iPad die Statusleiste ganz aus. Auf Android geht Calc beim ersten Tippen ins echte Vollbild ohne Leisten (abschaltbar), am Computer gibt es „Vollbild“ im Menü. Die Uhrzeit oben im Hochformat kann auf dem iPhone keine Web-App ausblenden, das erlaubt Apple nur echten Apps.
 - **Updates kommen von selbst:** beim Start, beim Zurückkommen in die App und wenn das Netz wiederkommt, schaut Calc nach einer neuen Version, lädt sie im Hintergrund komplett und übernimmt sie im nächsten ruhigen Moment, ohne Nachfrage. Was du gerechnet hast, ist danach wieder da. Ohne Netz startet Calc ganz normal aus dem Vorrat.
-- **Deine Daten bleiben auf dem Gerät:** Einstellungen, Designs, Verlauf, Streifen und Archiv liegen im Speicher des Browsers. Calc schickt nichts weg und lädt nichts von fremden Servern. Für den Umzug auf ein anderes Gerät gibt es **Sicherung als Datei** in den Einstellungen.
+- **Deine Daten bleiben auf dem Gerät:** Einstellungen, Designs, Verlauf, Streifen und Archiv liegen im Speicher des Browsers. Calc schickt nichts weg und lädt nichts von fremden Servern, außer den Wechselkursen der EZB, sobald du den Währungsrechner benutzt. Dabei geht keine Information über dich mit, nur die Frage nach den aktuellen Kursen. Für den Umzug auf ein anderes Gerät gibt es **Sicherung als Datei** in den Einstellungen.
 
 ## Installation
 
@@ -255,7 +273,7 @@ app/js/               decimal.js (exakte Dezimalzahlen), engine.js (Ausdrücke),
 app/css/              themes.css (die Designs), app.css (Aufbau)
 app/fonts/            Inter, Manrope, Space Grotesk, JetBrains Mono, DSEG (alle SIL Open Font License)
 app/icons/            App-Symbole
-tests/                run.js (Rechenkern, Übersetzungen, Kontrast, Dateiliste), geraete.js (Handy, Tablet, Computer, offline)
+tests/                run.js (Rechenkern, Extras, Wechselkurse, Übersetzungen, Kontrast, Dateiliste), geraete.js (Handy, Tablet, Computer, offline), update.sh (Selbst-Update)
 tools/                build-release.php (Installer und ZIP), Symbole und Screenshots
 ```
 
@@ -265,6 +283,7 @@ Selbst bauen: `php tools/build-release.php`, siehe [BUILD.md](BUILD.md).
 
 - **iPhone und iPad:** Safari räumt die gespeicherten Daten von Webseiten weg, die länger nicht benutzt wurden. Über „Zum Home-Bildschirm“ installiert passiert das nicht. Eine Sicherung als Datei schadet trotzdem nie.
 - **Genauigkeit:** Plus, Minus und Mal rechnen exakt, Geteilt und Wurzel auf 40 Stellen. Funktionen wie sin, log oder Potenzen mit Kommazahlen rechnen auf 15 Stellen genau, angezeigt werden 12. Zahlen gehen bis 10⁹⁹⁹⁹.
+- **Wechselkurse** sind die Referenzkurse der EZB, ein Mittelwert ohne Bankgebühren und Aufschläge. Bank und Kreditkarte rechnen meist etwas schlechter. Neue Kurse gibt es an Werktagen gegen 16 Uhr, am Wochenende und an Feiertagen gelten die vom letzten Werktag.
 - **Bruchdarstellung** gibt es nur, wenn das Ergebnis wirklich ein Bruch ist (Nenner bis eine Milliarde), π bleibt eine Kommazahl.
 - **Der Streifen merkt sich die Tastendrücke**, nicht nur die gedruckten Zeilen. Darum lässt sich jede eingetippte Zahl später korrigieren, und alles danach rechnet sich neu, auch mit den Einstellungen (Stellen, Rundung, Logik), die damals galten.
 
