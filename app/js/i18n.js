@@ -430,5 +430,6 @@
         "Abschneiden (↓)": "Truncate (↓)",
         "Ergebnis": "Result",
         "Info": "Info",
+        "Anteil": "Share",
     };
 })(self.Calc = self.Calc || {});

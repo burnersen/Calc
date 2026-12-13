@@ -240,6 +240,26 @@ const fx = (o, v) => C.Office.lineValue({ v: v.toPlain ? v.toPlain() : v, dp: o.
     o.press('+');
     eq(o.lines[o.lines.length - 1].mark, '+', 'normale Logik: Zeichen tauschen');
 }
+/* Buchhaltung: Summen und Ketten exakt, gerundet wird nur, was gedruckt wird (Fehler bis 1.0.1) */
+{
+    const tot = o => o.lines.filter(l => l.kind === 'tot').map(l => l.v).join(',');
+    eq(tot(office(K('dot 3 3 3 + dot 3 3 3 + dot 3 3 4 + T'), { logic: 'add', dec: '2' })), '1', '0,333 + 0,333 + 0,334 = 1,00');
+    eq(tot(office(K('dot 0 0 5 + dot 0 0 5 + T'), { logic: 'add', dec: '2' })), '0.01', '0,005 + 0,005 = 0,01');
+    eq(office(K('1 0 / 3 * 3 ='), { logic: 'arith', dec: '2' }).disp, '10', '10 ÷ 3 × 3 = 10,00');
+    eq(office(K('1 / 3 * 3 ='), { logic: 'arith', dec: 'F' }).disp, '1', '1 ÷ 3 × 3 = 1 (Stellen F)');
+    eq(office(K('1 0 / 3 * 3 ='), { logic: 'add', dec: '2' }).disp, '10', 'Tischrechner: 10 ÷ 3 × 3 = 10,00');
+    eq(tot(office(K('1 / 3 = + 1 / 3 = + 1 / 3 = + T'), { logic: 'add', dec: '2' })), '0.99', 'gedruckte Ergebnisse zählen wie gedruckt');
+    eq(office(K('5 + 3 = = ='), { logic: 'arith' }).disp, '14', 'Konstante: nochmal = wiederholt + 3');
+    eq(office(K('2 * 3 = ='), { logic: 'arith' }).disp, '18', 'Konstante: nochmal = wiederholt × 3');
+    eq(office(K('2 0 0 + 1 0 pct'), { logic: 'add' }).disp, '20', 'Tischrechner: 10 % der Summe');
+    eq(tot(office(K('2 0 0 + 1 0 pct + T'), { logic: 'add' })), '220', 'Tischrechner: Summe + 10 %');
+    eq(office(K('5 0 / 0 pct'), { logic: 'arith' }).err, 'math', '÷ 0 mit %');
+    eq(office(K('1 0 0 taxm'), { tax: '19' }).disp, '84.03', 'Brutto 100 → netto 84,03');
+    const m = office(K('1 0 0 taxm'), { tax: '19' });
+    eq(m.lines.map(l => l.v).join(','), '100,15.97,84.03', 'netto + Steuer = brutto auf den Cent');
+    eq(office(K('2 dot 3 4 1 pm + T'), { logic: 'add', round: 'up' }).disp, '-2.35', 'Aufrunden negativ (weg von null)');
+    eq(office(K('2 dot 3 4 9 pm + T'), { logic: 'add', round: 'down' }).disp, '-2.34', 'Abschneiden negativ');
+}
 
 /* ---------- Übersetzungen: jeder Text im Code hat eine englische Fassung ---------- */
 (function () {
