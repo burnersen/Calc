@@ -48,6 +48,11 @@ const SHOTS = [
     ['solar', phone, 'sci', 'solar'],
     ['grafik', phone, 'basic', 'grafik'],
     ['achtziger', phone, 'office', 'lcd'],
+    ['rechenblatt', phone, 'sheet', 'klar'],
+    ['datum', phone, 'date', 'papier'],
+    ['umrechner', phone, 'units', 'ozean'],
+    ['graph', phone, 'graph', 'nacht', 'graph'],
+    ['computer-graph', desk, 'graph', 'klar', 'graph'],
 ];
 
 function serve() {
@@ -102,6 +107,11 @@ function serve() {
             if (extra === 'tools') {
                 await page.evaluate(() => { const o = Calc.app.views.office; o.setEntry('2380'); o.openTools(); });
                 await page.click('dialog.sheet .tool-tabs button >> nth=3');
+            }
+            if (extra === 'graph') {
+                await page.fill('.xg-in >> nth=1', 'sin x');
+                await page.waitForTimeout(400);
+                await page.click('.xg-pt >> nth=2');
             }
             if (extra === 'linemenu') { await page.evaluate(() => { const el = [...document.querySelectorAll('#v-office .tl')].find(e => e._line && e._line.v === '75'); el.click(); }); }
             await page.waitForTimeout(500);

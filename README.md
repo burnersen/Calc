@@ -8,7 +8,7 @@
 
 **[⬇️ Neuestes Release herunterladen](../../releases/latest)** · **[☕ Spendier mir einen Kaffee](https://ko-fi.com/burnersen)**
 
-Ein Taschenrechner mit drei Modi: **Einfach** für schnell zwischendurch, **Wissenschaftlich** wie der Schulrechner von früher und **Büro** als Tischrechner mit mitlaufendem Papierstreifen und Werkzeugen für die Buchhaltung (MwSt, Dreisatz, Skonto, Zinsen …). Dreizehn Designs, eigene Farben, Deutsch und Englisch. Läuft im Browser und als App auf Handy, Tablet und Computer, randlos im Vollbild, und hält sich selbst aktuell.
+Ein Taschenrechner mit drei Modi: **Einfach** für schnell zwischendurch, **Wissenschaftlich** wie der Schulrechner von früher und **Büro** als Tischrechner mit mitlaufendem Papierstreifen und Werkzeugen für die Buchhaltung (MwSt, Dreisatz, Skonto, Zinsen …). Dazu vier **Extras**: ein **Rechenblatt** zum Rechnen wie auf einem Notizzettel, **Datum & Zeit** mit Arbeitstagen und Feiertagen aller Bundesländer, ein **Umrechner** für Einheiten und ein **Graph** mit Nullstellen, Hoch- und Tiefpunkten. Siebzehn Designs, eigene Farben, Deutsch und Englisch. Läuft im Browser und als App auf Handy, Tablet und Computer, randlos im Vollbild, und hält sich selbst aktuell.
 
 Calc ist eine Web-App zum Installieren (PWA). Einmal geöffnet, liegt alles auf dem Gerät, und Calc läuft danach **komplett ohne Internet**, dauerhaft. Es gibt keinen Server, kein Konto, keine Datenbank. Alles, was du speicherst, bleibt in deinem Browser. Im Browser laufen schlichtes JavaScript und CSS, keine Frameworks, keine Abhängigkeiten, kein Build-Schritt, nichts wird von fremden Servern geladen.
 
@@ -45,21 +45,31 @@ Calc ist eine Web-App zum Installieren (PWA). Einmal geöffnet, liegt alles auf 
     <td align="center"><img src="docs/de/lavendel.png" alt="Einfach im Design Lavendel mit runden Tasten" width="230"><br><sub>Neu: Lavendel</sub></td>
     <td align="center"><img src="docs/de/graphit.png" alt="Einfach im Design Graphit, echtes Schwarz" width="230"><br><sub>Neu: Graphit, echtes Schwarz</sub></td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/de/rechenblatt.png" alt="Rechenblatt: Zeilen mit Text und Zahlen, rechts die Ergebnisse, unten die Summe" width="230"><br><sub>Neu in 1.2.0: Rechenblatt</sub></td>
+    <td align="center"><img src="docs/de/datum.png" alt="Datum und Zeit: Abstand zweier Daten, Arbeitstage ohne Feiertage" width="230"><br><sub>Neu: Datum & Zeit mit Arbeitstagen</sub></td>
+    <td align="center"><img src="docs/de/graph.png" alt="Graph mit Parabel und Sinus, Tiefpunkt markiert" width="230"><br><sub>Neu: Graph mit Nullstellen und Extrema</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/de/umrechner.png" alt="Umrechner im Design Ozean: alle Längeneinheiten auf einen Blick" width="230"><br><sub>Neu: Umrechner</sub></td>
+    <td align="center"><img src="docs/de/klassik.png" alt="Wissenschaftlich im Design Schulklassiker, schieferblau mit weißen Tasten" width="230"><br><sub>Neu: Schulklassiker</sub></td>
+    <td align="center"><img src="docs/de/achtziger.png" alt="Büro im Design Achtziger: Alu-Gehäuse, Segmentziffern" width="230"><br><sub>Neu: Achtziger</sub></td>
+  </tr>
 </table>
 
 <p align="center"><img src="docs/de/computer.png" alt="Büro-Modus am Computer: Papierstreifen links, Tischrechner rechts" width="820"><br><sub>Am Computer: Streifen links, Tischrechner rechts, alles per Tastatur bedienbar</sub></p>
 
-<sub>Screenshots von Version 1.1.0. Die Rechnungen sind erfunden.</sub>
+<sub>Screenshots von Version 1.2.0. Die Rechnungen sind erfunden.</sub>
 
 > 💜 **Gefällt dir Calc?** Ein ⭐ auf GitHub ist die einfachste Art, mir das zu sagen. Oder [erzähl mir, wofür du es nutzt](../../issues/new), ich lese jede Nachricht. Danke, dass du da bist!
 
 ## Inhalt
 
-[Die drei Modi](#die-drei-modi) · [Aussehen](#aussehen) · [Bedienung](#bedienung) · [Offline und als App](#offline-und-als-app) · [Installation](#installation) · [Aktualisieren](#aktualisieren) · [Aufbau](#aufbau) · [Gut zu wissen](#gut-zu-wissen) · [Lizenz](#lizenz)
+[Die drei Modi](#die-drei-modi) · [Extras](#extras) · [Aussehen](#aussehen) · [Bedienung](#bedienung) · [Offline und als App](#offline-und-als-app) · [Installation](#installation) · [Aktualisieren](#aktualisieren) · [Aufbau](#aufbau) · [Gut zu wissen](#gut-zu-wissen) · [Lizenz](#lizenz)
 
 ## Die drei Modi
 
-Oben wechselst du zwischen den Modi, per Antippen, durch Wischen über den Umschalter oder am Computer mit <kbd>Alt</kbd>+<kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd>. Jeder Modus behält seinen eigenen Stand.
+Oben wechselst du zwischen den Modi, per Antippen, durch Wischen über den Umschalter oder am Computer mit <kbd>Alt</kbd>+<kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd>. Der vierte Knopf öffnet die [Extras](#extras) (<kbd>Alt</kbd>+<kbd>4</kbd> bis <kbd>7</kbd>). Jeder Modus behält seinen eigenen Stand.
 
 ### Einfach
 
@@ -121,9 +131,39 @@ Extra große Tasten und ein Streifen, auf dem jeder Schritt mitläuft, wie bei e
 - **Neuer Streifen:** der alte kommt ins **Archiv** und lässt sich jederzeit wieder öffnen, kopieren oder löschen.
 - Am Handy hochkant liegt der Streifen oben und lässt sich am Griff größer oder kleiner ziehen. Quer, auf dem Tablet und am Computer steht er neben den Tasten, auf Wunsch rechts statt links.
 
+## Extras
+
+Der vierte Knopf im Umschalter zeigt das zuletzt benutzte Extra, Antippen öffnet die Auswahl.
+
+### Rechenblatt
+
+Rechnen wie auf einem Notizzettel: Zeile für Zeile, Text ist erlaubt, rechts steht sofort das Ergebnis. Antippen kopiert es.
+
+- `Strom 92`, `Essen 4 x 120`, `2 à 8,50`: Text wird übergangen, `x`, `mal`, `à` heißen mal. Zwei Beträge in einer Zeile werden zusammengezählt.
+- `Miete = 850` merkt sich den Wert, `Miete + 100` rechnet damit weiter.
+- `summe` zählt die Zeilen darüber zusammen, bis zur letzten Leerzeile oder Überschrift (`# Überschrift`). `vorher` ist das Ergebnis der Zeile davor, eine Zeile mit `* 1,19` am Anfang rechnet mit ihm weiter.
+- Prozent wie im Büro: `19 % von 250`, `200 + 10 %`, `200 − 3 %`. Dazu Klammern, `√`, `^`, `sin`, `cos`, `ln`.
+- Exakt gerechnet (0,1 + 0,2 = 0,3), deutsches oder englisches Zahlenformat nach Einstellung.
+- Mehrere **Blätter** mit Namen, als Text mit Ergebnissen kopieren oder als Datei speichern.
+
+### Datum & Zeit
+
+- **Zeitraum:** Tage zwischen zwei Daten (auch mit Endtag), Wochen, Jahre/Monate/Tage, **Arbeitstage Mo–Fr ohne gesetzliche Feiertage** des gewählten Bundeslands, Wochentage und Kalenderwochen.
+- **Frist:** Datum plus oder minus Tage, Arbeitstage, Wochen, Monate oder Jahre. Fällt das Ende auf ein Wochenende oder einen Feiertag, steht der nächste Werktag dabei.
+- **Arbeitszeit:** Beginn, Ende, Pause (auch über Mitternacht), als Stunden:Minuten und als Dezimalstunden, auf Wunsch mit Stundenlohn.
+- **Stunden addieren:** eine Zeit pro Zeile (`7:45`, `6,5`, `1h 20m`, `-0:30`), Summe in h:mm und dezimal.
+
+### Umrechner
+
+Länge, Fläche, Volumen, Gewicht, Temperatur, Geschwindigkeit, Zeit, Datenmenge, Energie, Leistung, Druck, Winkel und Zahlensysteme (dezimal, binär, oktal, hex, beliebig groß). Ein Wert, alle Einheiten auf einen Blick, mit exakten Faktoren. Antippen des Namens macht die Einheit zur Ausgangseinheit, Antippen des Werts kopiert ihn.
+
+### Graph
+
+Bis zu drei Funktionen, geschrieben wie im Heft: `x^2 - 2x - 3`, `2x(x-1,5)`, `sin x`, `|x-3|`, `√x`, `e^x`. Ziehen verschiebt, zwei Finger oder Mausrad zoomen, Antippen zeigt den Wert. Calc findet im sichtbaren Bereich **Nullstellen, Hoch- und Tiefpunkte, Schnittpunkte** und den Schnitt mit der y-Achse, dazu eine **Wertetabelle**. Winkel im Bogenmaß.
+
 ## Aussehen
 
-- **Dreizehn Designs**, die sich nicht nur in der Farbe unterscheiden, sondern auch in Tastenform, Schatten und Schrift:
+- **Siebzehn Designs**, die sich nicht nur in der Farbe unterscheiden, sondern auch in Tastenform, Schatten und Schrift:
   - **Klar:** hell, luftig, ruhig
   - **Nacht:** tiefes Dunkel mit Bernstein, runde Tasten
   - **Aurora:** Nordlicht hinter Glas
@@ -131,6 +171,8 @@ Extra große Tasten und ein Streifen, auf dem jeder Schritt mitläuft, wie bei e
   - **Retro:** grün leuchtende Ziffern hinter schwarzem Glas, Tasten in Creme, Rostorange und Senf
   - **Papier:** warmes Büro, Tinte und Farbband, der Streifen mit Linien
   - **Kontrast:** Schwarz, Weiß und Signalgelb, für beste Lesbarkeit
+  - **Salbei**, **Sand**, **Lavendel**, **Ozean**, **Graphit** (echtes Schwarz) und **Mokka** seit 1.1.0
+  - Seit 1.2.0 vier Designs im Stil bekannter Schulrechner, alle eigene Gestaltungen ohne Marken: **Schulklassiker** (schieferblau, weiße Tasten, hellblaue Zweitbelegung), **Solar** (dunkles Gehäuse mit Solarzelle, gelbe Zweitbelegung), **Grafikrechner** (schwarz mit hellem Display) und **Achtziger** (Alu-Gehäuse, Segmentziffern)
 - **Wie das Gerät:** wechselt mit der Hell/Dunkel-Einstellung des Geräts zwischen deinem Tag- und deinem Nacht-Favoriten.
 - **Gut lesbar:** jede Schrift auf jeder Taste hat mindestens 4,5:1 Kontrast, die Anzeige 7:1. Das prüft ein automatischer Test bei jeder Änderung.
 - **Farbmischer:** ein Design als Grundlage nehmen und Akzent, Hintergrund, Gehäuse, Anzeige, Ziffern-, Rechen-, Funktions-, Gleich- und Löschtasten, Zweitbelegung und Papierstreifen selbst färben. Die Änderung siehst du sofort am echten Rechner. Jede Zeile zeigt den Kontrast, die Schrift passt sich auf Wunsch selbst an, „Kontrast reparieren“ macht alles mit einem Tipp lesbar, „Passend zur Akzentfarbe“ baut aus einer Farbe ein ganzes Design. Dazu Rundung der Tasten und Schrift der Anzeige.
@@ -197,7 +239,8 @@ index.html            die Seite (Version steht hier: <meta name="calc-version">)
 calc-update.php       Selbst-Update auf dem Server (neue Releases von GitHub, geprüft per SHA-256)
 sw.js                 Service Worker: Offline-Vorrat mit Dateiliste und Prüfsumme
 manifest.webmanifest  App-Name, Symbole, Verknüpfungen
-app/js/               decimal.js (exakte Dezimalzahlen), engine.js (Ausdrücke), office.js (Tischrechner),
+app/js/               decimal.js (exakte Dezimalzahlen), engine.js (Ausdrücke), office.js (Tischrechner), tools.js (Büro-Werkzeuge),
+                      extras.js (Rechenblatt, Datum, Umrechner, Graph), extras-views.js,
                       format.js, views.js, theme.js, ui.js, settings.js, app.js, i18n.js (Englisch) …
 app/css/              themes.css (die Designs), app.css (Aufbau)
 app/fonts/            Inter, Manrope, Space Grotesk, JetBrains Mono, DSEG (alle SIL Open Font License)
