@@ -43,6 +43,7 @@
                 chips('numfmt', 'Zahlenformat', [['auto', 'Wie die Sprache'], ['de', '1.234,5'], ['en', '1,234.5'], ['fr', '1 234,5'], ['ch', '1’234.5']]),
                 sw('grouping', 'Tausenderpunkte anzeigen', 'gilt für Einfach und Büro'),
                 sw('wake', 'Bildschirm anlassen', 'solange Calc offen ist', () => C.app.wake()),
+                C.app.canFullscreen() ? sw('fullscreen', 'Vollbild in der App', 'Android: ohne Statusleiste und Navigationsleiste. iPhone und iPad blenden die Leisten im Querformat selbst aus.') : null,
 
                 h('h3', null, t('Wissenschaftlich')),
                 sw('implicit', 'Mal ohne Zeichen zuerst', 'wie am Schulrechner: 1 ÷ 2π = 1 ÷ (2π)'),

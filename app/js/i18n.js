@@ -503,5 +503,9 @@
         "€ → Fremdwährung": "€ → foreign",
         "Büro-Werkzeuge: MwSt, Dreisatz, Skonto …": "Office tools: tax, rule of three, discount …",
         "Büro-Werkzeuge öffnen": "Open office tools",
+        "Vollbild": "Full screen",
+        "Vollbild beenden": "Exit full screen",
+        "Vollbild in der App": "Full screen in the app",
+        "Android: ohne Statusleiste und Navigationsleiste. iPhone und iPad blenden die Leisten im Querformat selbst aus.": "Android: without status bar and navigation bar. iPhone and iPad hide the bars in landscape by themselves.",
     };
 })(self.Calc = self.Calc || {});

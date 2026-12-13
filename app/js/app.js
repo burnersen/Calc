@@ -84,6 +84,21 @@
             if (manual && !reg.installing && !reg.waiting) C.ui.toast(t('Calc ist auf dem neuesten Stand ({v}).', { v: C.VERSION }));
         },
 
+        /** Vollbild über die Fullscreen API: Android, Computer, iPad. Das iPhone kann das für Seiten nicht. */
+        canFullscreen() {
+            const el = document.documentElement;
+            return !!(el.requestFullscreen || el.webkitRequestFullscreen) && !/iPhone|iPod/.test(navigator.userAgent);
+        },
+        isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); },
+        toggleFullscreen(on) {
+            const el = document.documentElement;
+            if (on == null) on = !app.isFullscreen();
+            try {
+                if (on) { const p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); }
+                else { const p = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (p && p.catch) p.catch(() => {}); }
+            } catch (e) { /* geht hier nicht */ }
+        },
+
         wakeLock: null,
         async wake() {
             try {
@@ -138,6 +153,7 @@
             { sep: true },
             app.mode === 'office' ? { label: t('Archiv'), icon: 'archive', on: () => app.views.office.archive() } : { label: t('Verlauf'), icon: 'history', on: () => app.views[app.mode].history() },
             { label: t('Hilfe und Tastenkürzel'), icon: 'help', on: () => C.settingsUI.help() },
+            app.canFullscreen() ? { label: app.isFullscreen() ? t('Vollbild beenden') : t('Vollbild'), icon: 'expand', on: () => app.toggleFullscreen() } : null,
             matchMedia('(display-mode: standalone)').matches || navigator.standalone ? null : { label: t('Als App installieren'), icon: 'install', on: () => app.install() },
         ]));
     }
@@ -171,6 +187,45 @@
             const s = e.clipboardData && e.clipboardData.getData('text');
             if (s) { e.preventDefault(); app.views[app.mode].paste(s); }
         });
+    }
+
+    /* ---------- Vollbild ----------
+       Installiert (Home-Bildschirm) läuft Calc randlos: die Seite reicht unter die Statusleiste und bis ganz unten,
+       Hintergrund und Gehäuse laufen durch, nur die Tasten halten Abstand zu Kamera-Aussparung und Home-Balken.
+       iOS meldet in installierten Web-Apps die Höhe manchmal um die Statusleiste zu kurz (WebKit-Bug 301994),
+       dann bliebe unten ein Streifen frei. Calc misst deshalb selbst nach und nimmt die volle Bildschirmhöhe,
+       aber nur, wenn das Fenster wirklich den ganzen Bildschirm füllt (nicht in Split View oder Stage Manager). */
+    function fullscreen() {
+        const standalone = () => matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+        const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const fit = () => {
+            const sa = standalone();
+            root.classList.toggle('standalone', sa);
+            let full = 0;
+            if (ios && sa && screen.width && screen.height) {
+                const land = matchMedia('(orientation: landscape)').matches;
+                const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height);
+                const fw = land ? b : a, fh = land ? a : b;
+                const ih = Math.max(innerHeight, document.documentElement.clientHeight);
+                if (Math.abs(innerWidth - fw) <= 2 && fh > ih && fh - ih <= 80) full = fh;
+            }
+            if (full) root.style.setProperty('--app-h', full + 'px'); else root.style.removeProperty('--app-h');
+            // fehlt dabei auch der Abstand oben (env() meldet 0), dient die fehlende Höhe als Abstand zur Statusleiste
+            if (full && !matchMedia('(orientation: landscape)').matches) root.style.setProperty('--safe-fix', Math.min(64, full - Math.max(innerHeight, document.documentElement.clientHeight)) + 'px');
+            else root.style.removeProperty('--safe-fix');
+            root.classList.toggle('fullh', !!full);
+        };
+        fit();
+        addEventListener('resize', fit);
+        addEventListener('orientationchange', () => setTimeout(fit, 250));
+        if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+        // Android und Co.: installierte App beim Tippen ins echte Vollbild, ohne Statusleiste und Navigationsleiste
+        const touch = matchMedia('(pointer: coarse)').matches;
+        document.addEventListener('pointerup', () => {
+            if (!C.settings.fullscreen || !touch || ios || !standalone() || !app.canFullscreen() || app.isFullscreen()) return;
+            if (document.querySelector('dialog[open] input:focus')) return;
+            app.toggleFullscreen(true);
+        }, true);
     }
 
     /* ---------- Offline: Service Worker ---------- */
@@ -218,6 +273,7 @@
         addEventListener('appinstalled', () => { app.installEvent = null; C.ui.toast(t('Calc ist installiert.')); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); });
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') app.wake(); });
         app.wake();
+        fullscreen();
         serviceWorker();
         root.classList.add('ready');
     }
